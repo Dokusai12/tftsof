@@ -1,1 +1,15 @@
-export const GOLD_STATUS = "stub" as const;
+export {
+  computeBuyCost,
+  computeInterest,
+  computeRoundIncome,
+  computeSellValue,
+  computeStreakGold,
+  computeWinGold,
+  copiesForStarLevel,
+  grantGold,
+  lookupPassiveIncome,
+  parseStageRound,
+  spendGold,
+  type IncomeBreakdown,
+  type InterestModifiers,
+} from "./gold.js";
