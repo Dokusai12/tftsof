@@ -1,1 +1,13 @@
-export const POOLS_STATUS = "stub" as const;
+export {
+  auditPoolConservation,
+  createSharedPool,
+  ownedCopiesFromPlayer,
+  ownedCopiesFromUnits,
+  remainingCopies,
+  reservedCopiesFromShop,
+  returnPlayerUnitsToPool,
+  returnPoolCopies,
+  returnShopReservations,
+  takePoolCopies,
+  type PoolConservationReport,
+} from "./shared-pool.js";

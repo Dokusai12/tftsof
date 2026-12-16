@@ -1,5 +1,6 @@
 import {
   axialCoordSchema,
+  championCombatStatsSchema,
   championIdSchema,
   itemIdSchema,
   matchVersionsSchema,
@@ -7,6 +8,7 @@ import {
   unitInstanceIdSchema,
   versionStringSchema,
   type AxialCoord,
+  type ChampionCombatStats,
   type ChampionId,
   type ItemId,
   type MatchVersions,
@@ -22,6 +24,7 @@ export interface CombatUnitSnapshot {
   readonly starLevel: number;
   readonly hex: AxialCoord;
   readonly itemIds: readonly ItemId[];
+  readonly stats: ChampionCombatStats;
 }
 
 export const combatUnitSnapshotSchema = z.strictObject({
@@ -30,6 +33,7 @@ export const combatUnitSnapshotSchema = z.strictObject({
   starLevel: z.number().int().positive(),
   hex: axialCoordSchema,
   itemIds: z.array(itemIdSchema),
+  stats: championCombatStatsSchema,
 });
 
 export interface CombatBoardSnapshot {
@@ -107,8 +111,4 @@ export class CombatNotImplementedError extends Error {
     super("Combat simulation is not implemented in Wave 0.");
     this.name = "CombatNotImplementedError";
   }
-}
-
-export function simulateCombat(_input: CombatInput): CombatResult {
-  throw new CombatNotImplementedError();
 }
