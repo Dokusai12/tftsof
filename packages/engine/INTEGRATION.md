@@ -24,7 +24,7 @@ The slice uses the original internal fixture in `packages/engine/src/content/int
 
 Combat phases call `simulateCombat` and apply the returned `CombatResult`. The engine does not accept a predetermined winner.
 
-Player damage still uses the combat package's labelled survivor-count placeholder. That formula is unverified.
+Combat still reports a labelled survivor-count `playerDamage` placeholder. The engine applies match-level player damage from the partially verified stage table plus 1 per surviving unit. Minimum 1 damage, timeout double-loss, and PvE loss damage remain unverified and are labelled in `src/combat/player-damage.ts`. The `maxRounds` cap is a last resort only.
 
 ## Still not playable
 
