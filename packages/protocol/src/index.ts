@@ -99,6 +99,45 @@ export {
   championCombatStatsSchema,
   type ChampionCombatStats,
 } from "./combat-stats.js";
+export {
+  publicUnitInstanceSchema,
+  publicPlayerStateSchema,
+  privatePlayerStateSchema,
+  playerMatchViewSchema,
+  toPublicUnit,
+  toPublicPlayerState,
+  createPlayerMatchView,
+  HIDDEN_OPPONENT_FIELDS,
+  type PublicUnitInstance,
+  type PublicPlayerState,
+  type PrivatePlayerState,
+  type PlayerMatchView,
+} from "./player-view.js";
+export {
+  ROOM_CODE_ALPHABET,
+  ROOM_CODE_LENGTH,
+  ROOM_SEAT_COUNT,
+  ROOM_MIN_HUMANS,
+  ROOM_MAX_HUMANS,
+  roomCodeSchema,
+  displayNameSchema,
+  ROOM_SEAT_KINDS,
+  roomSeatKindSchema,
+  roomSeatSnapshotSchema,
+  roomLobbySnapshotSchema,
+  ROOM_ERROR_CODES,
+  roomErrorCodeSchema,
+  clientRoomMessageSchema,
+  serverRoomMessageSchema,
+  type RoomCode,
+  type DisplayName,
+  type RoomSeatKind,
+  type RoomSeatSnapshot,
+  type RoomLobbySnapshot,
+  type RoomErrorCode,
+  type ClientRoomMessage,
+  type ServerRoomMessage,
+} from "./rooms.js";
 
 export const PROTOCOL_VERSION = "0.0.0-wave0" as const;
 export const ENGINE_VERSION = "0.0.0-wave0" as const;

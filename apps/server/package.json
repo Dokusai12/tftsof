@@ -7,17 +7,20 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -b --pretty false",
     "typecheck": "tsc -b --pretty false",
-    "start": "tsx src/index.ts"
+    "start": "tsx src/index.ts",
+    "test": "cd ../.. && vitest run apps/server/tests tests/protocol-room-messages.test.ts"
   },
   "dependencies": {
     "@cinderwell/ai": "workspace:*",
     "@cinderwell/content": "workspace:*",
     "@cinderwell/engine": "workspace:*",
     "@cinderwell/protocol": "workspace:*",
-    "@cinderwell/tools": "workspace:*"
+    "@cinderwell/tools": "workspace:*",
+    "ws": "8.23.3"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "@types/ws": "8.18.2",
     "tsx": "4.23.16"
   }
 }
