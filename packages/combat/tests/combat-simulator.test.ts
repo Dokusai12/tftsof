@@ -23,6 +23,74 @@ describe("combat simulator", () => {
     expect(parsed.success).toBe(false);
   });
 
+  it("rejects a unit snapshot that omits combat stats", () => {
+    const input = combatInput({
+      attacker: [unit("atk-1", { q: 3, r: 2 })],
+      defender: [unit("def-1", { q: 3, r: 5 })],
+    });
+    const withoutStats = {
+      ...input,
+      attacker: {
+        ...input.attacker,
+        units: input.attacker.units.map(({ stats: _stats, ...rest }) => rest),
+      },
+    };
+    expect(combatInputSchema.safeParse(withoutStats).success).toBe(false);
+  });
+
+  it("uses snapshot stats rather than a shared placeholder profile", () => {
+    const weak = simulateCombat(
+      combatInput({
+        attacker: [
+          unit("atk-1", { q: 3, r: 2 }, 1, {
+            maxHealth: 40,
+            attackDamage: 1,
+            armor: 0,
+            attackRange: 1,
+            attackIntervalTicks: 20,
+            moveIntervalTicks: 8,
+          }),
+        ],
+        defender: [
+          unit("def-1", { q: 3, r: 5 }, 1, {
+            maxHealth: 400,
+            attackDamage: 80,
+            armor: 0,
+            attackRange: 1,
+            attackIntervalTicks: 20,
+            moveIntervalTicks: 8,
+          }),
+        ],
+      }),
+    );
+    const strong = simulateCombat(
+      combatInput({
+        attacker: [
+          unit("atk-1", { q: 3, r: 2 }, 1, {
+            maxHealth: 400,
+            attackDamage: 80,
+            armor: 0,
+            attackRange: 1,
+            attackIntervalTicks: 20,
+            moveIntervalTicks: 8,
+          }),
+        ],
+        defender: [
+          unit("def-1", { q: 3, r: 5 }, 1, {
+            maxHealth: 40,
+            attackDamage: 1,
+            armor: 0,
+            attackRange: 1,
+            attackIntervalTicks: 20,
+            moveIntervalTicks: 8,
+          }),
+        ],
+      }),
+    );
+    expect(weak.winner).toBe("defender");
+    expect(strong.winner).toBe("attacker");
+  });
+
   it("reproduces the same finalStateHash for identical seed and inputs", () => {
     const input = combatInput({
       attacker: [unit("atk-1", { q: 3, r: 2 })],

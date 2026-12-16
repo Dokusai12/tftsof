@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { restoreEngine, serializeEngine } from "../src/match/serialize.js";
 import { replayCommands, restoreReplay } from "../src/replay/replay.js";
-import { createTestEngine, driveUntil, hostCombatFixture, playToEnd, TEST_MATCH } from "./helpers.js";
+import { createTestEngine, driveUntil, playToEnd, TEST_MATCH } from "./helpers.js";
 
 describe("serialization, save/restore, and replay", () => {
   it("roundtrips a mid-match save without changing the state hash", () => {
@@ -15,8 +15,6 @@ describe("serialization, save/restore, and replay", () => {
     expect(restored.getState()).toEqual(engine.getState());
     engine.endPlanning();
     restored.endPlanning();
-    engine.resolvePendingCombats(hostCombatFixture);
-    restored.resolvePendingCombats(hostCombatFixture);
     expect(restored.hashState()).toBe(engine.hashState());
   });
 

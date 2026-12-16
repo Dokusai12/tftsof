@@ -1,7 +1,8 @@
 import { MATCH_PHASES } from "@cinderwell/protocol";
 import { describe, expect, it } from "vitest";
 
-import { createTestEngine, driveUntil, hostCombatFixture } from "./helpers.js";
+import { MATCH_ASSUMPTIONS } from "../src/assumptions.js";
+import { createTestEngine, driveUntil } from "./helpers.js";
 
 describe("match phase machine", () => {
   it("creates eight players in lobby with independent state fields", () => {
@@ -12,7 +13,7 @@ describe("match phase machine", () => {
     expect(state.activePlayerIds).toHaveLength(8);
     for (const player of state.players) {
       expect(player.health).toBe(100);
-      expect(player.gold).toBe(0);
+      expect(player.gold).toBe(MATCH_ASSUMPTIONS.startingGold);
       expect(player.experience).toBe(0);
       expect(player.level).toBe(1);
       expect(player.board).toEqual([]);
@@ -21,6 +22,8 @@ describe("match phase machine", () => {
       expect(player.streak).toEqual({ kind: "none", length: 0 });
       expect(player.eliminated).toBe(false);
     }
+    expect(state.sharedPool.entries.length).toBeGreaterThan(0);
+    expect(state.sharedPool.entries.every((entry) => entry.remaining > 0)).toBe(true);
   });
 
   it("advances from lobby through setup into planning without deadlock", () => {
@@ -37,27 +40,27 @@ describe("match phase machine", () => {
     expect(phases).toContain("income");
     expect(phases).toContain("stage_transition");
     expect(phases).toContain("planning");
+    expect(state.players[0]?.shop.offers.some((offer) => offer.championId !== null)).toBe(true);
   });
 
-  it("hands combat off and continues through resolution, income, and stage transition", () => {
+  it("simulates combat and continues through resolution, income, and stage transition", () => {
     const engine = createTestEngine();
     engine.startFromLobby();
     driveUntil(engine, (current) => current.getState().clock.roundIndex >= 1 && current.getState().phase === "planning");
     engine.endPlanning();
-    expect(["combat", "initial_pve"]).toContain(engine.getState().phase);
-    expect(engine.getPendingCombats().length).toBeGreaterThan(0);
-    engine.resolvePendingCombats(hostCombatFixture);
     const phases = engine
       .getEvents()
       .filter((event) => event.type === "phase_changed")
       .map((event) => (event.type === "phase_changed" ? event.payload.to : ""));
+    expect(phases).toContain("initial_pve");
     expect(phases).toContain("combat_resolution");
     expect(phases).toContain("income");
     expect(engine.getState().phase).toBe("planning");
     expect(engine.getState().clock.roundIndex).toBeGreaterThanOrEqual(2);
+    expect(engine.getReplay().combatResults.length).toBeGreaterThan(0);
   });
 
-  it("never leaves an automatic phase blocked except lobby, planning, and combat handoff", () => {
+  it("never leaves an automatic phase blocked except lobby and planning", () => {
     const engine = createTestEngine();
     engine.startFromLobby();
     for (let step = 0; step < 40; step += 1) {
@@ -67,11 +70,9 @@ describe("match phase machine", () => {
       if (phase === "final_results") {
         break;
       }
-      expect(["lobby", "planning", "combat", "initial_pve"]).toContain(phase);
+      expect(["lobby", "planning"]).toContain(phase);
       if (phase === "planning") {
         engine.endPlanning();
-      } else if (phase === "combat" || phase === "initial_pve") {
-        engine.resolvePendingCombats(hostCombatFixture);
       }
     }
   });

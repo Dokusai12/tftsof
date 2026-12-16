@@ -14,8 +14,16 @@ export { MATCH_ASSUMPTIONS, ASSUMPTION_STATUS } from "./assumptions.js";
 export { describeRound, type RoundDescriptor, type RoundKind } from "./rounds/schedule.js";
 export type { PendingCombat, CombatResolver } from "./combat/handoff.js";
 export { hashCanonical } from "./hash.js";
+export {
+  INTERNAL_SLICE_BASE_STATS,
+  INTERNAL_SLICE_CHAMPIONS,
+  INTERNAL_SLICE_DISCLAIMER,
+  INTERNAL_SLICE_PACK,
+  INTERNAL_SLICE_PACK_ID,
+  INTERNAL_SLICE_PVE_DUMMY,
+} from "./content/internal-slice-roster.js";
 
-export const ENGINE_PACKAGE_STATUS = "match_lifecycle" as const;
+export const ENGINE_PACKAGE_STATUS = "wave1_headless_slice" as const;
 
 /** Simulation entry: importable from Node without a browser. */
 export function assertSimulationRuntime(): void {

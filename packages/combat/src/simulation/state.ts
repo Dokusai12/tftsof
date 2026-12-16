@@ -1,5 +1,6 @@
 import type {
   AxialCoord,
+  ChampionCombatStats,
   ChampionId,
   ItemId,
   PlayerId,
@@ -31,6 +32,17 @@ export interface CombatRuntimeUnit {
   alive: boolean;
 }
 
+function runtimeStats(unit: CombatRuntimeUnit): ChampionCombatStats {
+  return {
+    maxHealth: unit.maxHealth,
+    attackDamage: unit.attackDamage,
+    armor: unit.armor,
+    attackRange: unit.attackRange,
+    attackIntervalTicks: unit.attackIntervalTicks,
+    moveIntervalTicks: unit.moveIntervalTicks,
+  };
+}
+
 export function toSnapshot(unit: CombatRuntimeUnit): CombatUnitSnapshot {
   return {
     instanceId: unit.instanceId,
@@ -38,5 +50,6 @@ export function toSnapshot(unit: CombatRuntimeUnit): CombatUnitSnapshot {
     starLevel: unit.starLevel,
     hex: { q: unit.hex.q, r: unit.hex.r },
     itemIds: [...unit.itemIds],
+    stats: runtimeStats(unit),
   };
 }

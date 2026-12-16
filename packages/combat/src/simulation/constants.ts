@@ -85,8 +85,9 @@ export const COMBAT_TICK_CAP: LabelledCombatRule<number> = {
 };
 
 /**
- * Default 1-star combat stats used when CombatInput does not carry unit stats
- * and no per-instance override is supplied. These are not champion balance values.
+ * Historical Wave 1 placeholder 1-star stats. CombatInput now carries unit
+ * stats, so the simulator uses snapshot values rather than these defaults.
+ * These numbers remain labelled assumptions and are not champion balance values.
  */
 export const DEFAULT_UNIT_STATS = {
   maxHealth: {

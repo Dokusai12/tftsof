@@ -8,7 +8,7 @@ Repository `docs/MECHANICS.md` still says numerical rules are unfrozen. Project 
 | --- | --- | --- |
 | Player count | 8 | Partially verified community rule; not restated in opened 19.2 notes |
 | Starting health | 100 | Partially verified community rule |
-| Starting gold | 0 | Starting gold was not stated in opened sources |
+| Starting gold | 4 | Integration assumption so the slice can buy; research did not find a starting-gold value. Not an official rule. See INTEGRATION.md |
 | Starting level / XP | 1 / 0 | Level 1 start is conventional; XP to level 2 has conflicting tables |
 | Shop offer slots | 5 empty placeholders | Brief describes five offers; shop rolling belongs to economy and is not implemented here |
 | Bench slots | 9 | Partially verified community board description |

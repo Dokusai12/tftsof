@@ -13,6 +13,10 @@ export {
   type CombatStatistics,
   type CombatResult,
 } from "./simulation/contracts.js";
+export {
+  championCombatStatsSchema,
+  type ChampionCombatStats,
+} from "@cinderwell/protocol";
 
 export { simulateCombat, CombatSimulationError } from "./simulation/simulate.js";
 export { CombatSetupError } from "./simulation/setup.js";

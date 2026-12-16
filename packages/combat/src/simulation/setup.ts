@@ -70,7 +70,7 @@ function spawnUnit(
   hex: AxialCoord,
   config: CombatSimulationConfig | undefined,
 ): CombatRuntimeUnit {
-  const stats = resolveCombatStats(snapshot.instanceId, snapshot.starLevel, config);
+  const stats = resolveCombatStats(snapshot, config);
   return {
     instanceId: snapshot.instanceId,
     championId: snapshot.championId,

@@ -20,7 +20,13 @@ export const MATCH_ASSUMPTIONS = {
     "Temporary Cinderwell engine placeholders. Not official Set 19 or patch 19.2 rules.",
   playerCount: 8,
   startingHealth: 100,
-  startingGold: 0,
+  /**
+   * Labelled integration assumption. Research did not find a starting-gold
+   * value. 4 gold lets a player buy one fixture champion even if the first
+   * shop includes a 3-cost offer after early XP. This is not an official
+   * Set 19 or patch 19.2 rule.
+   */
+  startingGold: 4,
   startingLevel: 1,
   startingExperience: 0,
   shopOfferCount: 5,

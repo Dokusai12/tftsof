@@ -1,5 +1,6 @@
-import type { ContentPack } from "@cinderwell/content";
+import type { ChampionDefinition, ContentPack } from "@cinderwell/content";
 import type {
+  ChampionCombatStats,
   GameEvent,
   MatchState,
   PlayerCommand,
@@ -11,7 +12,7 @@ import type { PendingCombat } from "../combat/handoff.js";
 import type { CreatePlayerRequest } from "../player/create-player.js";
 import type { RoundKind } from "../rounds/schedule.js";
 
-export const ENGINE_SAVE_VERSION = 1 as const;
+export const ENGINE_SAVE_VERSION = 2 as const;
 
 export interface CreateMatchRequest {
   readonly seed: string;
@@ -19,6 +20,7 @@ export interface CreateMatchRequest {
   readonly matchId?: string;
   readonly players?: readonly CreatePlayerRequest[];
   readonly contentPack?: ContentPack;
+  readonly combatStatsByChampionId?: Readonly<Record<string, ChampionCombatStats>>;
 }
 
 export interface PlayerCursor {
@@ -52,6 +54,9 @@ export interface EngineSessionState {
   readonly roundKind: RoundKind;
   readonly openingEncounterResolved: boolean;
   readonly planningUnlocked: boolean;
+  readonly shopRollCounter: number;
+  readonly champions: readonly ChampionDefinition[];
+  readonly combatStatsByChampionId: Readonly<Record<string, ChampionCombatStats>>;
 }
 
 export interface SubmittedCombatRecord {

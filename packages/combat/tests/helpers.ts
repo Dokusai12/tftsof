@@ -6,10 +6,20 @@ import {
   versionStringSchema,
 } from "@cinderwell/protocol";
 
+export const TEST_COMBAT_STATS = {
+  maxHealth: 500,
+  attackDamage: 50,
+  armor: 20,
+  attackRange: 1,
+  attackIntervalTicks: 20,
+  moveIntervalTicks: 8,
+} as const;
+
 export function unit(
   instanceId: string,
   hex: { q: number; r: number },
   starLevel = 1,
+  stats: CombatUnitSnapshot["stats"] = TEST_COMBAT_STATS,
 ): CombatUnitSnapshot {
   return {
     instanceId: unitInstanceIdSchema.parse(instanceId),
@@ -17,6 +27,7 @@ export function unit(
     starLevel,
     hex,
     itemIds: [],
+    stats: { ...stats },
   };
 }
 

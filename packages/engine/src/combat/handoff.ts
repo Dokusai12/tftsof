@@ -6,9 +6,17 @@ import {
   type CombatResult,
   type CombatUnitSnapshot,
 } from "@cinderwell/combat";
-import type { MatchState, PlayerId, PlayerState, UnitInstance } from "@cinderwell/protocol";
+import type {
+  ChampionCombatStats,
+  ChampionId,
+  MatchState,
+  PlayerId,
+  PlayerState,
+  UnitInstance,
+} from "@cinderwell/protocol";
 
 import { asPlayerId } from "../ids.js";
+import { fightStatsForStarLevel } from "./stats.js";
 
 export interface PendingCombat {
   readonly combatId: string;
@@ -24,46 +32,69 @@ export interface SubmittedCombat {
   readonly result: CombatResult;
 }
 
-export function snapshotBoard(player: PlayerState): CombatBoardSnapshot {
+export type CombatStatsLookup = (championId: ChampionId) => ChampionCombatStats;
+
+export function snapshotUnit(
+  unit: UnitInstance,
+  lookupStats: CombatStatsLookup,
+): CombatUnitSnapshot {
+  if (unit.hex === null) {
+    throw new Error(`Cannot snapshot unit '${unit.instanceId}' without a board hex.`);
+  }
+  return {
+    instanceId: unit.instanceId,
+    championId: unit.championId,
+    starLevel: unit.starLevel,
+    hex: { q: unit.hex.q, r: unit.hex.r },
+    itemIds: [...unit.itemIds],
+    stats: fightStatsForStarLevel(lookupStats(unit.championId), unit.starLevel),
+  };
+}
+
+export function snapshotBoard(
+  player: PlayerState,
+  lookupStats: CombatStatsLookup,
+): CombatBoardSnapshot {
   const units: CombatUnitSnapshot[] = [];
   for (const unit of player.board) {
     if (unit.hex === null) {
       continue;
     }
-    units.push({
-      instanceId: unit.instanceId,
-      championId: unit.championId,
-      starLevel: unit.starLevel,
-      hex: { q: unit.hex.q, r: unit.hex.r },
-      itemIds: [...unit.itemIds],
-    });
+    units.push(snapshotUnit(unit, lookupStats));
   }
   return { playerId: player.playerId, units };
 }
 
-export function snapshotUnits(units: readonly UnitInstance[], playerId: PlayerId): CombatBoardSnapshot {
-  return snapshotBoard({
-    playerId,
-    displayName: "snapshot",
-    controller: "ghost",
-    health: 0,
-    gold: 0,
-    experience: 0,
-    level: 1,
-    board: units,
-    bench: [],
-    shop: { locked: false, freeRerolls: 0, offers: [] },
-    itemBench: [],
-    traits: [],
-    augments: [],
-    streak: { kind: "none", length: 0 },
-    combatHistory: [],
-    unlockProgress: { unlockedChampionIds: [], questFlags: {} },
-    encounterState: { encounterId: null, completedEncounterIds: [] },
-    placement: null,
-    eliminated: false,
-    ready: false,
-  });
+export function snapshotUnits(
+  units: readonly UnitInstance[],
+  playerId: PlayerId,
+  lookupStats: CombatStatsLookup,
+): CombatBoardSnapshot {
+  return snapshotBoard(
+    {
+      playerId,
+      displayName: "snapshot",
+      controller: "ghost",
+      health: 0,
+      gold: 0,
+      experience: 0,
+      level: 1,
+      board: units,
+      bench: [],
+      shop: { locked: false, freeRerolls: 0, offers: [] },
+      itemBench: [],
+      traits: [],
+      augments: [],
+      streak: { kind: "none", length: 0 },
+      combatHistory: [],
+      unlockProgress: { unlockedChampionIds: [], questFlags: {} },
+      encounterState: { encounterId: null, completedEncounterIds: [] },
+      placement: null,
+      eliminated: false,
+      ready: false,
+    },
+    lookupStats,
+  );
 }
 
 export function buildCombatInput(

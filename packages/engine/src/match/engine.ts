@@ -1,15 +1,28 @@
-import type { ContentPack } from "@cinderwell/content";
+import type { ChampionDefinition, ContentPack } from "@cinderwell/content";
+import { simulateCombat, type CombatResult } from "@cinderwell/combat";
 import {
-  CombatNotImplementedError,
-  simulateCombat,
-  type CombatResult,
-} from "@cinderwell/combat";
+  CINDERWELL_ECONOMY_TABLES,
+  buyExperience,
+  buyShopOffer,
+  computeRoundIncome,
+  createSharedPool,
+  grantPassiveExperience,
+  refreshShop,
+  releaseEliminatedPlayer,
+  rerollShop,
+  sellOwnedUnit,
+  setShopLock,
+  takePoolCopies,
+} from "@cinderwell/economy";
 import {
   ENGINE_VERSION,
   PROTOCOL_VERSION,
+  championCombatStatsSchema,
   gameEventSchema,
   matchStateSchema,
   playerCommandSchema,
+  type ChampionCombatStats,
+  type ChampionId,
   type CommandAck,
   type GameEvent,
   type MatchPhase,
@@ -20,16 +33,7 @@ import {
   type UnitInstance,
 } from "@cinderwell/protocol";
 
-import {
-  EXPERIENCE_TO_NEXT_LEVEL,
-  MATCH_ASSUMPTIONS,
-  PASSIVE_EXPERIENCE_PER_ROUND,
-  assumedBaseIncome,
-  assumedBoardCapacity,
-  assumedInterest,
-  assumedSellValue,
-  assumedStreakGold,
-} from "../assumptions.js";
+import { MATCH_ASSUMPTIONS, assumedBoardCapacity } from "../assumptions.js";
 import {
   benchOccupant,
   boardOccupant,
@@ -45,9 +49,17 @@ import {
   pveOpponentId,
   snapshotBoard,
   type CombatResolver,
+  type CombatStatsLookup,
   type PendingCombat,
 } from "../combat/handoff.js";
 import { COMMAND_REASONS } from "../commands/reasons.js";
+import {
+  INTERNAL_SLICE_BASE_STATS,
+  INTERNAL_SLICE_CHAMPIONS,
+  INTERNAL_SLICE_PACK,
+  INTERNAL_SLICE_PACK_ID,
+  INTERNAL_SLICE_PVE_DUMMY,
+} from "../content/internal-slice-roster.js";
 import { nextEvent, type EventDraft } from "../events/emit.js";
 import { cloneJson, hashCanonical } from "../hash.js";
 import {
@@ -81,6 +93,7 @@ interface MutableSession {
   rng: SeededRng;
   eventSequence: number;
   unitCounter: number;
+  shopRollCounter: number;
   seenCommandIds: Set<string>;
   playerCursors: Map<string, PlayerCursor>;
   commands: PlayerCommand[];
@@ -91,7 +104,14 @@ interface MutableSession {
   actions: EngineAction[];
   roundKind: RoundKind;
   openingEncounterResolved: boolean;
-  championCosts: Map<string, number>;
+  champions: readonly ChampionDefinition[];
+  combatStatsByChampionId: Readonly<Record<string, ChampionCombatStats>>;
+}
+
+interface ResolvedRoster {
+  readonly pack: ContentPack;
+  readonly champions: readonly ChampionDefinition[];
+  readonly combatStatsByChampionId: Readonly<Record<string, ChampionCombatStats>>;
 }
 
 function cloneMatch(match: MatchState): MatchState {
@@ -107,6 +127,64 @@ function replacePlayer(match: MatchState, player: PlayerState): MatchState {
 
 function livingPlayers(match: MatchState): PlayerState[] {
   return match.players.filter((player) => !player.eliminated);
+}
+
+function resolveRoster(request: CreateMatchRequest): ResolvedRoster {
+  if (request.contentPack === undefined) {
+    return {
+      pack: INTERNAL_SLICE_PACK,
+      champions: INTERNAL_SLICE_CHAMPIONS,
+      combatStatsByChampionId: {
+        ...INTERNAL_SLICE_BASE_STATS,
+        [INTERNAL_SLICE_PVE_DUMMY.championId]: INTERNAL_SLICE_PVE_DUMMY.stats,
+      },
+    };
+  }
+
+  const stats =
+    request.combatStatsByChampionId ??
+    (request.contentPack.packId === INTERNAL_SLICE_PACK_ID
+      ? {
+          ...INTERNAL_SLICE_BASE_STATS,
+          [INTERNAL_SLICE_PVE_DUMMY.championId]: INTERNAL_SLICE_PVE_DUMMY.stats,
+        }
+      : undefined);
+  if (stats === undefined) {
+    throw new Error("Combat stats are required for every champion in the loaded pack.");
+  }
+  for (const champion of request.contentPack.champions) {
+    if (stats[champion.id] === undefined) {
+      throw new Error(`Missing combat stats for champion '${champion.id}'.`);
+    }
+    championCombatStatsSchema.parse(stats[champion.id]);
+  }
+  return {
+    pack: request.contentPack,
+    champions: request.contentPack.champions,
+    combatStatsByChampionId: stats,
+  };
+}
+
+function restoreRoster(
+  champions: readonly ChampionDefinition[] | undefined,
+  combatStatsByChampionId: Readonly<Record<string, ChampionCombatStats>> | undefined,
+  contentPack: ContentPack | undefined,
+): ResolvedRoster {
+  if (champions !== undefined && combatStatsByChampionId !== undefined) {
+    return {
+      pack: contentPack ?? INTERNAL_SLICE_PACK,
+      champions,
+      combatStatsByChampionId,
+    };
+  }
+  if (contentPack !== undefined) {
+    return resolveRoster({
+      seed: "restore",
+      contentPackId: contentPack.packId,
+      contentPack,
+    });
+  }
+  return resolveRoster({ seed: "restore", contentPackId: INTERNAL_SLICE_PACK_ID });
 }
 
 export class MatchEngine {
@@ -135,15 +213,16 @@ export class MatchEngine {
       throw new Error("Player ids must be unique.");
     }
 
+    const roster = resolveRoster(request);
     const matchId = asMatchId(
       request.matchId ?? `match-${sanitizeIdFragment(request.seed)}`,
     );
     const playerStates = players.map((player) => createPlayerState(player));
     const round = describeRound(0);
-    const pack = request.contentPack;
+    const pack = roster.pack;
     const versions = {
-      rulesetVersion: pack?.ruleset.rulesetVersion ?? "0.0.0-unfrozen",
-      contentVersion: pack?.packVersion ?? "0.0.0-stub",
+      rulesetVersion: pack.ruleset.rulesetVersion,
+      contentVersion: pack.packVersion,
       protocolVersion: PROTOCOL_VERSION,
       engineVersion: ENGINE_VERSION,
     };
@@ -161,12 +240,7 @@ export class MatchEngine {
         phaseDurationMs: null,
       },
       players: playerStates,
-      sharedPool: {
-        entries: (pack?.champions ?? []).map((champion) => ({
-          championId: champion.id,
-          remaining: 0,
-        })),
-      },
+      sharedPool: createSharedPool(roster.champions),
       activePlayerIds: playerStates.map((player) => player.playerId),
       eliminatedPlayerIds: [],
       winnerId: null,
@@ -176,6 +250,7 @@ export class MatchEngine {
       rng: createSeededRng(request.seed),
       eventSequence: 0,
       unitCounter: 0,
+      shopRollCounter: 0,
       seenCommandIds: new Set(),
       playerCursors: new Map(playerStates.map((player) => [player.playerId, { nextSequence: 0 }])),
       commands: [],
@@ -186,7 +261,8 @@ export class MatchEngine {
       actions: [],
       roundKind: round.kind,
       openingEncounterResolved: false,
-      championCosts: indexChampionCosts(pack),
+      champions: roster.champions,
+      combatStatsByChampionId: roster.combatStatsByChampionId,
     };
 
     const engine = new MatchEngine(matchStateSchema.parse(match), session, request.contentPackId);
@@ -203,10 +279,16 @@ export class MatchEngine {
       throw new Error(`Unsupported engine save version '${String(save.saveVersion)}'.`);
     }
     const match = matchStateSchema.parse(save.match);
+    const roster = restoreRoster(
+      save.session.champions,
+      save.session.combatStatsByChampionId,
+      contentPack,
+    );
     const session: MutableSession = {
       rng: restoreSeededRng(save.seed, save.session.rngState),
       eventSequence: save.session.eventSequence,
       unitCounter: save.session.unitCounter,
+      shopRollCounter: save.session.shopRollCounter ?? 0,
       seenCommandIds: new Set(save.session.seenCommandIds),
       playerCursors: new Map(Object.entries(save.session.playerCursors)),
       commands: save.session.commands.map((command) => playerCommandSchema.parse(command)),
@@ -222,7 +304,8 @@ export class MatchEngine {
       actions: [...(save.session.actions ?? [])],
       roundKind: save.session.roundKind,
       openingEncounterResolved: save.session.openingEncounterResolved,
-      championCosts: indexChampionCosts(contentPack),
+      champions: roster.champions,
+      combatStatsByChampionId: roster.combatStatsByChampionId,
     };
     return new MatchEngine(match, session, save.contentPackId);
   }
@@ -252,11 +335,6 @@ export class MatchEngine {
     }
     if (this.match.phase === "planning") {
       return livingPlayers(this.match).some((player) => !player.ready);
-    }
-    if (this.match.phase === "combat" || this.match.phase === "initial_pve") {
-      return this.session.pendingCombats.some(
-        (combat) => !this.session.submittedCombats.has(combat.combatId),
-      );
     }
     return false;
   }
@@ -398,48 +476,31 @@ export class MatchEngine {
     this.runAutomaticPhases();
   }
 
-  submitCombatResult(combatId: string, rawResult: unknown): void {
-    if (this.match.phase !== "combat" && this.match.phase !== "initial_pve") {
-      throw new Error("Combat results can only be submitted during combat.");
-    }
-    const pending = this.session.pendingCombats.find((combat) => combat.combatId === combatId);
-    if (pending === undefined) {
-      throw new Error(`Unknown pending combat '${combatId}'.`);
-    }
-    if (this.session.submittedCombats.has(combatId)) {
-      throw new Error(`Combat '${combatId}' already has a submitted result.`);
-    }
-    const result = parseCombatResult(rawResult);
-    this.session.submittedCombats.set(combatId, result);
-    this.session.combatResults.push({ combatId, result });
-    this.session.actions.push({ kind: "combat_result", combatId, result });
-    if (this.session.pendingCombats.every((combat) => this.session.submittedCombats.has(combat.combatId))) {
-      this.transitionTo("combat_resolution");
-      this.runAutomaticPhases();
-    }
+  submitCombatResult(_combatId: string, _rawResult: unknown): void {
+    throw new Error(COMMAND_REASONS.predeterminedCombat);
   }
 
-  resolvePendingCombats(resolver: CombatResolver): void {
+  resolvePendingCombats(resolver: CombatResolver = (input) => simulateCombat(input)): void {
     if (this.match.phase !== "combat" && this.match.phase !== "initial_pve") {
       throw new Error("Pending combats can only be resolved during combat.");
     }
     for (const pending of [...this.session.pendingCombats]) {
       if (!this.session.submittedCombats.has(pending.combatId)) {
-        this.submitCombatResult(pending.combatId, resolver(pending.input));
+        this.recordCombatResult(pending.combatId, resolver(pending.input));
       }
+    }
+    if (
+      this.session.pendingCombats.length > 0 &&
+      this.session.pendingCombats.every((combat) => this.session.submittedCombats.has(combat.combatId))
+    ) {
+      this.transitionTo("combat_resolution");
+      this.runAutomaticPhases();
     }
   }
 
   tryResolveWithCombatPackage(): boolean {
-    try {
-      this.resolvePendingCombats((input) => simulateCombat(input));
-      return true;
-    } catch (error) {
-      if (error instanceof CombatNotImplementedError) {
-        return false;
-      }
-      throw error;
-    }
+    this.resolvePendingCombats((input) => simulateCombat(input));
+    return true;
   }
 
   runUntilBlocked(): MatchState {
@@ -456,6 +517,15 @@ export class MatchEngine {
     if (slot === null) {
       throw new Error("Cannot grant a unit because the bench is full.");
     }
+    const champion = this.session.champions.find((entry) => entry.id === championId);
+    if (champion === undefined) {
+      throw new Error(`Cannot grant unknown champion '${championId}'.`);
+    }
+    const copies = starLevel <= 1 ? 1 : starLevel === 2 ? 3 : 9;
+    const taken = takePoolCopies(this.match.sharedPool, champion.id, copies);
+    if (!taken.ok) {
+      throw new Error(taken.reason);
+    }
     this.session.unitCounter += 1;
     const unit: UnitInstance = {
       instanceId: asUnitInstanceId(`unit-${this.session.unitCounter}`),
@@ -467,10 +537,13 @@ export class MatchEngine {
       itemIds: [],
       ownerId: player.playerId,
     };
-    this.match = replacePlayer(this.match, {
-      ...player,
-      bench: [...player.bench, unit],
-    });
+    this.match = {
+      ...replacePlayer(this.match, {
+        ...player,
+        bench: [...player.bench, unit],
+      }),
+      sharedPool: taken.value,
+    };
     this.session.actions.push({
       kind: "grant_unit",
       playerId: player.playerId,
@@ -529,6 +602,9 @@ export class MatchEngine {
       roundKind: this.session.roundKind,
       openingEncounterResolved: this.session.openingEncounterResolved,
       planningUnlocked: this.match.phase === "planning",
+      shopRollCounter: this.session.shopRollCounter,
+      champions: this.session.champions.map((champion) => cloneJson(champion)),
+      combatStatsByChampionId: cloneJson(this.session.combatStatsByChampionId),
     };
   }
 
@@ -577,7 +653,13 @@ export class MatchEngine {
         if (player.shop.locked) {
           return COMMAND_REASONS.shopLocked;
         }
-        return COMMAND_REASONS.shopUnavailable;
+        if (
+          player.shop.freeRerolls <= 0 &&
+          player.gold < CINDERWELL_ECONOMY_TABLES.rerollCost.value
+        ) {
+          return COMMAND_REASONS.gold;
+        }
+        return null;
       case "set_shop_lock":
         if (!this.canUseShop()) {
           return COMMAND_REASONS.wrongPhase;
@@ -686,23 +768,16 @@ export class MatchEngine {
         this.match = replacePlayer(this.match, { ...player, ready: true });
         return;
       case "set_shop_lock":
-        this.match = replacePlayer(this.match, {
-          ...player,
-          shop: { ...player.shop, locked: command.locked },
-        });
+        this.match = replacePlayer(this.match, setShopLock(player, command.locked));
         return;
-      case "buy_experience":
-        this.match = replacePlayer(
-          this.match,
-          this.applyExperience(
-            {
-              ...player,
-              gold: player.gold - MATCH_ASSUMPTIONS.buyExperienceGold,
-            },
-            MATCH_ASSUMPTIONS.buyExperienceAmount,
-          ),
-        );
+      case "buy_experience": {
+        const bought = buyExperience(player);
+        if (!bought.ok) {
+          throw new Error(bought.reason);
+        }
+        this.match = replacePlayer(this.match, bought.value);
         return;
+      }
       case "sell_unit":
         this.sellUnit(player, command.unitInstanceId);
         return;
@@ -715,58 +790,70 @@ export class MatchEngine {
       case "buy_unit":
         this.buyUnit(player, command.shopSlotIndex);
         return;
+      case "refresh_shop":
+        this.rerollPlayerShop(player);
+        return;
       default:
         throw new Error(`Validated command '${command.type}' has no apply path.`);
     }
   }
 
-  private buyUnit(player: PlayerState, shopSlotIndex: number): void {
-    const offer = player.shop.offers.find((entry) => entry.slotIndex === shopSlotIndex);
-    if (offer === undefined || offer.championId === null || offer.cost === null) {
-      throw new Error("Buy validation missed an empty shop slot.");
-    }
-    const slot = firstEmptyBenchSlot(player);
-    if (slot === null) {
-      throw new Error("Buy validation missed a full bench.");
-    }
-    this.session.unitCounter += 1;
-    const unit: UnitInstance = {
-      instanceId: asUnitInstanceId(`unit-${this.session.unitCounter}`),
-      championId: offer.championId,
-      starLevel: 1,
-      location: "bench",
-      hex: null,
-      benchSlot: slot,
-      itemIds: [],
-      ownerId: player.playerId,
-    };
-    this.match = replacePlayer(this.match, {
-      ...player,
-      gold: player.gold - offer.cost,
-      bench: [...player.bench, unit],
-      shop: {
-        ...player.shop,
-        offers: player.shop.offers.map((entry) =>
-          entry.slotIndex === shopSlotIndex ? { ...entry, sold: true } : entry,
-        ),
-      },
+  private nextShopSeed(playerId: PlayerId, kind: "refresh" | "reroll"): string {
+    this.session.shopRollCounter += 1;
+    return `${this.match.seed}::shop::${this.match.clock.roundIndex}::${playerId}::${kind}::${this.session.shopRollCounter}`;
+  }
+
+  private rerollPlayerShop(player: PlayerState): void {
+    const rolled = rerollShop({
+      player,
+      pool: this.match.sharedPool,
+      champions: this.session.champions,
+      seed: this.nextShopSeed(player.playerId, "reroll"),
     });
+    if (!rolled.ok) {
+      throw new Error(rolled.reason);
+    }
+    this.match = {
+      ...replacePlayer(this.match, rolled.value.player),
+      sharedPool: rolled.value.pool,
+    };
+  }
+
+  private buyUnit(player: PlayerState, shopSlotIndex: number): void {
+    this.session.unitCounter += 1;
+    const bought = buyShopOffer({
+      player,
+      pool: this.match.sharedPool,
+      champions: this.session.champions,
+      shopSlotIndex,
+      unitInstanceId: `unit-${this.session.unitCounter}`,
+    });
+    if (!bought.ok) {
+      throw new Error(bought.reason);
+    }
+    this.match = {
+      ...replacePlayer(this.match, bought.value.player),
+      sharedPool: bought.value.pool,
+    };
   }
 
   private sellUnit(player: PlayerState, unitInstanceId: string): void {
-    const unit = findUnit(player, unitInstanceId);
-    if (unit === undefined) {
-      throw new Error("Sell validation missed a missing unit.");
-    }
-    const cost = this.session.championCosts.get(unit.championId) ?? null;
-    const value = assumedSellValue(unit.starLevel, cost);
-    this.match = replacePlayer(this.match, {
-      ...player,
-      gold: player.gold + value,
-      board: player.board.filter((entry) => entry.instanceId !== unit.instanceId),
-      bench: player.bench.filter((entry) => entry.instanceId !== unit.instanceId),
-      itemBench: [...player.itemBench, ...unit.itemIds],
+    const sold = sellOwnedUnit({
+      player,
+      pool: this.match.sharedPool,
+      champions: this.session.champions,
+      unitInstanceId: asUnitInstanceId(unitInstanceId),
     });
+    if (!sold.ok) {
+      throw new Error(sold.reason);
+    }
+    this.match = {
+      ...replacePlayer(this.match, {
+        ...sold.value.player,
+        itemBench: [...sold.value.player.itemBench, ...sold.value.returnedItemIds],
+      }),
+      sharedPool: sold.value.pool,
+    };
   }
 
   private moveUnit(
@@ -883,14 +970,7 @@ export class MatchEngine {
         this.transitionTo("income");
         return;
       case "shop_refresh":
-        this.match = {
-          ...this.match,
-          players: this.match.players.map((player) =>
-            player.eliminated || player.shop.locked
-              ? player
-              : { ...player, shop: { ...createPlaceholderShop(), locked: false } },
-          ),
-        };
+        this.refreshLivingShops();
         this.transitionTo(this.nextPhaseAfterShopRefresh());
         return;
       case "augment_selection":
@@ -905,14 +985,7 @@ export class MatchEngine {
         return;
       case "combat":
       case "initial_pve":
-        if (
-          this.session.pendingCombats.length > 0 &&
-          this.session.pendingCombats.every((combat) =>
-            this.session.submittedCombats.has(combat.combatId),
-          )
-        ) {
-          this.transitionTo("combat_resolution");
-        }
+        this.resolvePendingCombats((input) => simulateCombat(input));
         return;
       case "combat_resolution":
         this.applyCombatResolution();
@@ -947,6 +1020,27 @@ export class MatchEngine {
     }
   }
 
+  private refreshLivingShops(): void {
+    let pool = this.match.sharedPool;
+    const players = this.match.players.map((player) => {
+      if (player.eliminated) {
+        return player;
+      }
+      const refreshed = refreshShop({
+        player,
+        pool,
+        champions: this.session.champions,
+        seed: this.nextShopSeed(player.playerId, "refresh"),
+      });
+      if (!refreshed.ok) {
+        throw new Error(refreshed.reason);
+      }
+      pool = refreshed.value.pool;
+      return refreshed.value.player;
+    });
+    this.match = { ...this.match, players, sharedPool: pool };
+  }
+
   private nextPhaseAfterShopRefresh(): MatchPhase {
     if (this.session.roundKind === "augment") {
       return "augment_selection";
@@ -955,6 +1049,18 @@ export class MatchEngine {
       return "shared_draft";
     }
     return "planning";
+  }
+
+  private lookupStats(championId: ChampionId): ChampionCombatStats {
+    const stats = this.session.combatStatsByChampionId[championId];
+    if (stats === undefined) {
+      throw new Error(`No combat stats for champion '${championId}'.`);
+    }
+    return stats;
+  }
+
+  private statsLookup(): CombatStatsLookup {
+    return (championId) => this.lookupStats(championId);
   }
 
   private preparePvpCombats(): void {
@@ -1024,18 +1130,32 @@ export class MatchEngine {
     ghostSourceId: PlayerId | null,
   ): PendingCombat {
     const attacker = this.requirePlayer(attackerId);
-    const defenderUnits =
-      kind === "pve"
-        ? []
-        : this.requirePlayer(ghostSourceId ?? defenderId).board;
+    const lookup = this.statsLookup();
     const defenderSnapshot =
       kind === "pve"
-        ? { playerId: defenderId, units: [] }
-        : snapshotBoard({
-            ...this.requirePlayer(ghostSourceId ?? defenderId),
+        ? {
             playerId: defenderId,
-            board: defenderUnits,
-          });
+            units: [
+              {
+                instanceId: asUnitInstanceId(
+                  `pve-${this.match.clock.roundIndex}-${sanitizeIdFragment(attackerId)}`,
+                ),
+                championId: INTERNAL_SLICE_PVE_DUMMY.championId,
+                starLevel: 1,
+                hex: { q: 3, r: 3 },
+                itemIds: [],
+                stats: INTERNAL_SLICE_PVE_DUMMY.stats,
+              },
+            ],
+          }
+        : snapshotBoard(
+            {
+              ...this.requirePlayer(ghostSourceId ?? defenderId),
+              playerId: defenderId,
+              board: this.requirePlayer(ghostSourceId ?? defenderId).board,
+            },
+            lookup,
+          );
     const seed = `${this.match.seed}::combat::${this.match.clock.roundIndex}::${attackerId}::${defenderId}::${this.session.rng.fork(`combat-${attackerId}-${defenderId}`).nextUint32()}`;
     return {
       combatId: `${this.match.clock.roundIndex}:${kind}:${attackerId}:${defenderId}`,
@@ -1043,8 +1163,22 @@ export class MatchEngine {
       attackerId,
       defenderId,
       ghostSourceId,
-      input: buildCombatInput(this.match, snapshotBoard(attacker), defenderSnapshot, seed),
+      input: buildCombatInput(this.match, snapshotBoard(attacker, lookup), defenderSnapshot, seed),
     };
+  }
+
+  private recordCombatResult(combatId: string, rawResult: unknown): void {
+    const pending = this.session.pendingCombats.find((combat) => combat.combatId === combatId);
+    if (pending === undefined) {
+      throw new Error(`Unknown pending combat '${combatId}'.`);
+    }
+    if (this.session.submittedCombats.has(combatId)) {
+      throw new Error(`Combat '${combatId}' already has a submitted result.`);
+    }
+    const result = parseCombatResult(rawResult);
+    this.session.submittedCombats.set(combatId, result);
+    this.session.combatResults.push({ combatId, result });
+    this.session.actions.push({ kind: "combat_result", combatId, result });
   }
 
   private applyCombatResolution(): void {
@@ -1172,23 +1306,14 @@ export class MatchEngine {
           return player;
         }
         const last = player.combatHistory[player.combatHistory.length - 1];
-        const winGold =
-          last !== undefined &&
-          last.roundIndex === this.match.clock.roundIndex &&
-          (last.outcome === "win" || (last.outcome === "ghost" && last.damageTaken === 0 && last.damageDealt > 0))
-            ? MATCH_ASSUMPTIONS.pvpWinGold
-            : 0;
-        const streakGold =
-          last !== undefined && (last.outcome === "win" || last.outcome === "loss")
-            ? assumedStreakGold(player.streak.length)
-            : 0;
-        const gold =
-          player.gold +
-          assumedBaseIncome(this.match.clock.roundIndex) +
-          assumedInterest(player.gold) +
-          streakGold +
-          winGold;
-        return { ...player, gold };
+        const outcome = incomeOutcome(last, this.match.clock.roundIndex);
+        const income = computeRoundIncome({
+          goldHeld: player.gold,
+          stageLabel: this.match.clock.stageLabel,
+          outcome,
+          streak: player.streak,
+        });
+        return { ...player, gold: player.gold + income.totalKnown };
       }),
     };
   }
@@ -1196,24 +1321,17 @@ export class MatchEngine {
   private applyPassiveExperience(): void {
     this.match = {
       ...this.match,
-      players: this.match.players.map((player) =>
-        player.eliminated ? player : this.applyExperience(player, PASSIVE_EXPERIENCE_PER_ROUND),
-      ),
+      players: this.match.players.map((player) => {
+        if (player.eliminated) {
+          return player;
+        }
+        const granted = grantPassiveExperience(player);
+        if (!granted.ok) {
+          throw new Error(granted.reason);
+        }
+        return granted.value;
+      }),
     };
-  }
-
-  private applyExperience(player: PlayerState, amount: number): PlayerState {
-    let experience = player.experience + amount;
-    let level = player.level;
-    while (level < MATCH_ASSUMPTIONS.maxLevel) {
-      const needed = EXPERIENCE_TO_NEXT_LEVEL[level] ?? 0;
-      if (needed <= 0 || experience < needed) {
-        break;
-      }
-      experience -= needed;
-      level += 1;
-    }
-    return { ...player, experience, level };
   }
 
   private applyElimination(): void {
@@ -1232,17 +1350,23 @@ export class MatchEngine {
     dying.forEach((player, index) => {
       const placement = remainingAfter + dying.length - index;
       const current = this.requirePlayer(player.playerId);
-      this.match = replacePlayer(this.match, {
-        ...current,
-        health: Math.min(current.health, 0),
-        eliminated: true,
-        placement,
-        ready: false,
-        board: [],
-        bench: [],
+      const released = releaseEliminatedPlayer({
+        player: current,
+        pool: this.match.sharedPool,
+        champions: this.session.champions,
       });
+      if (!released.ok) {
+        throw new Error(released.reason);
+      }
       this.match = {
-        ...this.match,
+        ...replacePlayer(this.match, {
+          ...released.value.player,
+          health: Math.min(current.health, 0),
+          eliminated: true,
+          placement,
+          ready: false,
+        }),
+        sharedPool: released.value.pool,
         activePlayerIds: this.match.activePlayerIds.filter((id) => id !== player.playerId),
         eliminatedPlayerIds: [...this.match.eliminatedPlayerIds, player.playerId],
       };
@@ -1392,12 +1516,17 @@ function nextStreak(
   return { kind: outcome, length: 1 };
 }
 
-function indexChampionCosts(pack: ContentPack | undefined): Map<string, number> {
-  const costs = new Map<string, number>();
-  for (const champion of pack?.champions ?? []) {
-    costs.set(champion.id, champion.cost);
+function incomeOutcome(
+  last: PlayerState["combatHistory"][number] | undefined,
+  roundIndex: number,
+): "win" | "loss" | "draw" | "pve" | "ghost" {
+  if (last === undefined || last.roundIndex !== roundIndex) {
+    return "pve";
   }
-  return costs;
+  if (last.outcome === "ghost") {
+    return last.damageTaken === 0 && last.damageDealt > 0 ? "win" : "loss";
+  }
+  return last.outcome;
 }
 
 export function createMatchEngine(request: CreateMatchRequest): MatchEngine {

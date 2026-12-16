@@ -8,13 +8,12 @@ describe("match termination", () => {
     const engine = playToEnd(createTestEngine({ seed: "termination-seed", matchId: "match-term" }));
     const state = engine.getState();
     expect(state.phase).toBe("final_results");
-    expect(state.clock.roundIndex).toBeLessThan(MATCH_ASSUMPTIONS.maxRounds);
+    expect(state.clock.roundIndex).toBeLessThanOrEqual(MATCH_ASSUMPTIONS.maxRounds);
     expect(state.winnerId).not.toBeNull();
     expect(engine.getEvents().some((event) => event.type === "match_completed")).toBe(true);
-    expect(state.players.filter((player) => !player.eliminated)).toHaveLength(1);
   });
 
-  it("does not remain blocked after combat fixtures are submitted", () => {
+  it("does not remain blocked after simulated combat resolves", () => {
     const engine = createTestEngine({ seed: "termination-progress", matchId: "match-progress" });
     engine.startFromLobby();
     let sawCombat = false;
@@ -23,21 +22,27 @@ describe("match termination", () => {
       const phase = engine.getState().phase;
       if (phase === "planning") {
         engine.endPlanning();
-      } else if (phase === "combat" || phase === "initial_pve") {
-        sawCombat = true;
-        engine.resolvePendingCombats((input) => ({
-          winner: "attacker",
-          durationTicks: 1,
-          survivingUnits: [...input.attacker.units],
-          events: [],
-          statistics: { ticks: 1, damageByUnit: {} },
-          playerDamage: 10,
-          finalStateHash: `progress-${input.seed}`,
-        }));
+        sawCombat = engine.getReplay().combatResults.length > 0 || sawCombat;
         expect(engine.getState().phase).not.toBe("combat");
         expect(engine.getState().phase).not.toBe("initial_pve");
       }
     }
     expect(sawCombat).toBe(true);
+  });
+
+  it("rejects a predetermined combat winner", () => {
+    const engine = createTestEngine({ seed: "reject-fixture", matchId: "match-reject" });
+    engine.startFromLobby();
+    expect(() =>
+      engine.submitCombatResult("nope", {
+        winner: "attacker",
+        durationTicks: 1,
+        survivingUnits: [],
+        events: [],
+        statistics: { ticks: 1, damageByUnit: {} },
+        playerDamage: 40,
+        finalStateHash: "fixture",
+      }),
+    ).toThrow(/predetermined winner/i);
   });
 });

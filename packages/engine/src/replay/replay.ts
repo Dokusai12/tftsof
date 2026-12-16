@@ -35,7 +35,8 @@ export function applyReplayAction(engine: MatchEngine, action: EngineAction): vo
       engine.grantUnit(asPlayerId(action.playerId), action.championId, action.starLevel);
       return;
     case "combat_result":
-      engine.submitCombatResult(action.combatId, action.result);
+      // Combat is re-simulated from the pending CombatInput. Recorded results
+      // are inspection data, not a predetermined winner.
       return;
   }
 }

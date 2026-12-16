@@ -1,4 +1,5 @@
-import type { PlayerControllerKind, PlayerState, ShopOffer } from "@cinderwell/protocol";
+import { createEmptyShop } from "@cinderwell/economy";
+import type { PlayerControllerKind, PlayerState } from "@cinderwell/protocol";
 
 import { MATCH_ASSUMPTIONS } from "../assumptions.js";
 import { asPlayerId } from "../ids.js";
@@ -9,21 +10,32 @@ export interface CreatePlayerRequest {
   readonly controller: PlayerControllerKind;
 }
 
-export function createPlaceholderShop(): PlayerState["shop"] {
-  const offers: ShopOffer[] = [];
-  for (let slotIndex = 0; slotIndex < MATCH_ASSUMPTIONS.shopOfferCount; slotIndex += 1) {
-    offers.push({
-      slotIndex,
-      championId: null,
-      cost: null,
-      sold: false,
-    });
-  }
-  return {
-    locked: false,
-    freeRerolls: 0,
-    offers,
-  };
+export function createPlaceholderShop(
+  locked = false,
+  freeRerolls = 0,
+): PlayerState["shop"] {
+  return createEmptyShop({
+    playerId: asPlayerId("shop-template"),
+    displayName: "shop-template",
+    controller: "human",
+    health: MATCH_ASSUMPTIONS.startingHealth,
+    gold: MATCH_ASSUMPTIONS.startingGold,
+    experience: MATCH_ASSUMPTIONS.startingExperience,
+    level: MATCH_ASSUMPTIONS.startingLevel,
+    board: [],
+    bench: [],
+    shop: { locked, freeRerolls, offers: [] },
+    itemBench: [],
+    traits: [],
+    augments: [],
+    streak: { kind: "none", length: 0 },
+    combatHistory: [],
+    unlockProgress: { unlockedChampionIds: [], questFlags: {} },
+    encounterState: { encounterId: null, completedEncounterIds: [] },
+    placement: null,
+    eliminated: false,
+    ready: false,
+  });
 }
 
 export function createPlayerState(request: CreatePlayerRequest): PlayerState {

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { MATCH_ASSUMPTIONS } from "../src/assumptions.js";
 import { asPlayerId } from "../src/ids.js";
-import { commandBase, createTestEngine, readyCommand } from "./helpers.js";
+import {
+  SLICE_CHAMPION_A,
+  SLICE_CHAMPION_B,
+  commandBase,
+  createTestEngine,
+  readyCommand,
+} from "./helpers.js";
 
 describe("command validation", () => {
   it("accepts ready in lobby and starts once every player is ready", () => {
@@ -41,7 +48,7 @@ describe("command validation", () => {
       shopSlotIndex: 0,
     });
     expect(buy.accepted).toBe(false);
-    expect(engine.getState().players[0]?.gold).toBe(0);
+    expect(engine.getState().players[0]?.gold).toBe(MATCH_ASSUMPTIONS.startingGold);
     expect(engine.hashState()).toBe(afterReady);
     expect(before).not.toBe(afterReady);
   });
@@ -50,8 +57,8 @@ describe("command validation", () => {
     const engine = createTestEngine();
     engine.startFromLobby();
     const playerId = asPlayerId("p1");
-    const first = engine.grantUnit(playerId, "cinder-spark");
-    const second = engine.grantUnit(playerId, "cinder-ward");
+    const first = engine.grantUnit(playerId, SLICE_CHAMPION_A);
+    const second = engine.grantUnit(playerId, SLICE_CHAMPION_B);
     const sequence = { p1: 0 };
 
     const toBoard = engine.applyCommand({
@@ -91,15 +98,17 @@ describe("command validation", () => {
     expect(player?.bench.some((unit) => unit.instanceId === first.instanceId)).toBe(true);
   });
 
-  it("rejects shop refresh while economy rolling is unavailable and keeps gold unchanged", () => {
+  it("rerolls the shop through the economy package and spends labelled gold", () => {
     const engine = createTestEngine();
     engine.startFromLobby();
-    const gold = engine.getState().players[0]?.gold;
+    const before = engine.getState().players[0];
+    expect(before?.shop.offers.some((offer) => offer.championId !== null)).toBe(true);
+    const gold = before?.gold ?? 0;
     const ack = engine.applyCommand({
       ...commandBase(engine, "p1", 0, "refresh-1"),
       type: "refresh_shop",
     });
-    expect(ack.accepted).toBe(false);
-    expect(engine.getState().players[0]?.gold).toBe(gold);
+    expect(ack.accepted).toBe(true);
+    expect(engine.getState().players[0]?.gold).toBe(gold - 2);
   });
 });

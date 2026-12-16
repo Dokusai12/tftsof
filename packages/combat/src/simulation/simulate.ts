@@ -103,8 +103,8 @@ function determineWinner(
 
 /**
  * Deterministic combat loop. Identical seed, CombatInput, and config reproduce
- * the same finalStateHash. CombatInput itself is the frozen Wave 0 contract and
- * does not carry unit stats; stats come from labelled defaults or config overrides.
+ * the same finalStateHash. Each CombatUnitSnapshot carries the fight-time stats
+ * used by that unit. Optional config overrides remain for combat-only tests.
  */
 export function simulateCombat(
   rawInput: CombatInput,

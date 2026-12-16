@@ -95,6 +95,10 @@ export {
   type GameEvent,
   type GameEventType,
 } from "./events.js";
+export {
+  championCombatStatsSchema,
+  type ChampionCombatStats,
+} from "./combat-stats.js";
 
 export const PROTOCOL_VERSION = "0.0.0-wave0" as const;
 export const ENGINE_VERSION = "0.0.0-wave0" as const;

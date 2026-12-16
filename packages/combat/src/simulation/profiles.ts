@@ -1,11 +1,7 @@
-import type { UnitInstanceId } from "@cinderwell/protocol";
+import type { ChampionCombatStats } from "@cinderwell/protocol";
 import { z } from "zod";
 
-import {
-  DEFAULT_UNIT_STATS,
-  STAR_ATTACK_DAMAGE_MULTIPLIER_PERCENT,
-  STAR_HEALTH_MULTIPLIER_PERCENT,
-} from "./constants.js";
+import type { CombatUnitSnapshot } from "./contracts.js";
 
 export interface CombatUnitStatOverrides {
   readonly maxHealth?: number | undefined;
@@ -35,55 +31,21 @@ export const combatSimulationConfigSchema = z.strictObject({
   tickCap: z.number().int().positive().optional(),
 });
 
-export interface ResolvedCombatStats {
-  readonly maxHealth: number;
-  readonly attackDamage: number;
-  readonly armor: number;
-  readonly attackRange: number;
-  readonly attackIntervalTicks: number;
-  readonly moveIntervalTicks: number;
-}
-
-function starMultiplierPercent(
-  table: readonly number[],
-  starLevel: number,
-): number {
-  const index = Math.min(Math.max(starLevel, 1), table.length) - 1;
-  return table[index] ?? 100;
-}
-
-function scaleStat(base: number, percent: number): number {
-  return Math.max(1, Math.round((base * percent) / 100));
-}
+export type ResolvedCombatStats = ChampionCombatStats;
 
 export function resolveCombatStats(
-  instanceId: UnitInstanceId,
-  starLevel: number,
+  snapshot: CombatUnitSnapshot,
   config: CombatSimulationConfig | undefined,
 ): ResolvedCombatStats {
-  const overrides = config?.unitStats?.[instanceId];
-  const healthPercent = starMultiplierPercent(
-    STAR_HEALTH_MULTIPLIER_PERCENT.value,
-    starLevel,
-  );
-  const damagePercent = starMultiplierPercent(
-    STAR_ATTACK_DAMAGE_MULTIPLIER_PERCENT.value,
-    starLevel,
-  );
-
+  const overrides = config?.unitStats?.[snapshot.instanceId];
   return {
-    maxHealth:
-      overrides?.maxHealth ??
-      scaleStat(DEFAULT_UNIT_STATS.maxHealth.value, healthPercent),
-    attackDamage:
-      overrides?.attackDamage ??
-      scaleStat(DEFAULT_UNIT_STATS.attackDamage.value, damagePercent),
-    armor: overrides?.armor ?? DEFAULT_UNIT_STATS.armor.value,
-    attackRange: overrides?.attackRange ?? DEFAULT_UNIT_STATS.attackRange.value,
+    maxHealth: overrides?.maxHealth ?? snapshot.stats.maxHealth,
+    attackDamage: overrides?.attackDamage ?? snapshot.stats.attackDamage,
+    armor: overrides?.armor ?? snapshot.stats.armor,
+    attackRange: overrides?.attackRange ?? snapshot.stats.attackRange,
     attackIntervalTicks:
-      overrides?.attackIntervalTicks ??
-      DEFAULT_UNIT_STATS.attackIntervalTicks.value,
+      overrides?.attackIntervalTicks ?? snapshot.stats.attackIntervalTicks,
     moveIntervalTicks:
-      overrides?.moveIntervalTicks ?? DEFAULT_UNIT_STATS.moveIntervalTicks.value,
+      overrides?.moveIntervalTicks ?? snapshot.stats.moveIntervalTicks,
   };
 }

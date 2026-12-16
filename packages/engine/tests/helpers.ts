@@ -1,14 +1,23 @@
-import type { CombatInput, CombatResult } from "@cinderwell/combat";
 import type { PlayerCommand } from "@cinderwell/protocol";
 
+import {
+  INTERNAL_SLICE_BASE_STATS,
+  INTERNAL_SLICE_PACK,
+  INTERNAL_SLICE_PACK_ID,
+} from "../src/content/internal-slice-roster.js";
 import { MatchEngine } from "../src/match/engine.js";
 import type { CreateMatchRequest } from "../src/match/types.js";
 
 export const TEST_MATCH: CreateMatchRequest = {
   seed: "cinderwell-engine-test",
-  contentPackId: "cinderwell-core-stub",
+  contentPackId: INTERNAL_SLICE_PACK_ID,
   matchId: "match-engine-test",
+  contentPack: INTERNAL_SLICE_PACK,
+  combatStatsByChampionId: INTERNAL_SLICE_BASE_STATS,
 };
+
+export const SLICE_CHAMPION_A = "cinderwell-ashling";
+export const SLICE_CHAMPION_B = "cinderwell-kiln-guard";
 
 export function createTestEngine(overrides: Partial<CreateMatchRequest> = {}): MatchEngine {
   return MatchEngine.create({ ...TEST_MATCH, ...overrides });
@@ -40,24 +49,6 @@ export function readyCommand(
   } as PlayerCommand;
 }
 
-/**
- * Host-submitted combat fixture for engine handoff tests.
- * This is not combat simulation and must not be treated as a fight outcome model.
- * Lower attacker id wins so matches can terminate without inventing engine combat.
- */
-export function hostCombatFixture(input: CombatInput): CombatResult {
-  const attackerWins = input.attacker.playerId.localeCompare(input.defender.playerId) <= 0;
-  return {
-    winner: attackerWins ? "attacker" : "defender",
-    durationTicks: 1,
-    survivingUnits: attackerWins ? [...input.attacker.units] : [...input.defender.units],
-    events: [],
-    statistics: { ticks: 1, damageByUnit: {} },
-    playerDamage: 40,
-    finalStateHash: `fixture-${input.seed}`,
-  };
-}
-
 export function driveUntil(
   engine: MatchEngine,
   predicate: (engine: MatchEngine) => boolean,
@@ -81,10 +72,6 @@ export function driveUntil(
     }
     if (phase === "planning") {
       engine.endPlanning();
-      continue;
-    }
-    if (phase === "combat" || phase === "initial_pve") {
-      engine.resolvePendingCombats(hostCombatFixture);
       continue;
     }
     throw new Error(`Test driver stalled in phase '${phase}'.`);
