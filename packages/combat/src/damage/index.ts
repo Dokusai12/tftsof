@@ -1,1 +1,2 @@
-export const DAMAGE_STATUS = "stub" as const;
+export { mitigatePhysicalDamage } from "./physical.js";
+export const DAMAGE_STATUS = "physical_armor_placeholder" as const;
