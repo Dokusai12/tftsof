@@ -1,12 +1,17 @@
-import type { UnitInstanceId } from "@cinderwell/protocol";
-
-import { mitigatePhysicalDamage } from "../damage/physical.js";
+import { tryCastAbility } from "../abilities/cast.js";
+import { grantMana } from "../abilities/mana.js";
+import { dealDamage } from "../damage/deal-damage.js";
+import { expireShields } from "../effects/shield.js";
+import { expireStatuses } from "../effects/status.js";
 import { applyMove, chooseMoveStep, inAttackRange } from "../movement/step.js";
+import { advanceProjectiles } from "../projectiles/advance.js";
+import { createProjectile } from "../projectiles/create-projectile.js";
 import { acquireTarget, compareUnitIds } from "../targeting/acquire-target.js";
 import {
   COMBAT_TICK_CAP,
   PLAYER_DAMAGE_PLACEHOLDER,
 } from "./constants.js";
+import type { CombatContext } from "./context.js";
 import {
   combatInputSchema,
   type CombatInput,
@@ -25,7 +30,14 @@ import {
   occupancyMap,
   spawnCombatUnits,
 } from "./setup.js";
-import { toSnapshot, type CombatRuntimeUnit, type CombatTeam } from "./state.js";
+import {
+  isStunned,
+  shieldTotal,
+  toSnapshot,
+  usesProjectileAttack,
+  type CombatRuntimeUnit,
+  type CombatTeam,
+} from "./state.js";
 
 export class CombatSimulationError extends Error {
   constructor(message: string) {
@@ -52,33 +64,50 @@ function placeholderPlayerDamage(
   return livingCount(units, winner);
 }
 
-function recordDamage(
-  damageByUnit: Record<string, number>,
-  sourceId: UnitInstanceId,
-  amount: number,
-): void {
-  damageByUnit[sourceId] = (damageByUnit[sourceId] ?? 0) + amount;
-}
-
 function hashFinalState(
   seed: string,
   tick: number,
   winner: CombatResult["winner"],
-  units: readonly CombatRuntimeUnit[],
+  context: CombatContext,
 ): string {
   const snapshot = {
     seed,
     tick,
     winner,
-    units: [...units]
+    units: [...context.units]
       .sort((left, right) => compareUnitIds(left.instanceId, right.instanceId))
       .map((unit) => ({
         instanceId: unit.instanceId,
         team: unit.team,
         alive: unit.alive,
         health: unit.health,
+        mana: unit.mana,
+        shield: shieldTotal(unit),
         hex: unit.hex,
         targetId: unit.targetId,
+        manaLockUntilTick: unit.manaLockUntilTick,
+        statuses: unit.statuses.map((status) => ({
+          kind: status.kind,
+          untilTick: status.untilTick,
+        })),
+      })),
+    projectiles: [...context.projectiles]
+      .sort((left, right) => {
+        if (left.id < right.id) {
+          return -1;
+        }
+        if (left.id > right.id) {
+          return 1;
+        }
+        return 0;
+      })
+      .map((projectile) => ({
+        id: projectile.id,
+        sourceId: projectile.sourceId,
+        targetId: projectile.targetId,
+        hex: projectile.hex,
+        rawDamage: projectile.rawDamage,
+        damageType: projectile.damageType,
       })),
   };
   return hashCombatState(snapshot);
@@ -101,10 +130,114 @@ function determineWinner(
   return null;
 }
 
+function performBasicAttack(
+  context: CombatContext,
+  unit: CombatRuntimeUnit,
+  target: CombatRuntimeUnit,
+): void {
+  context.events.push({
+    type: "basic_attack",
+    tick: context.tick,
+    attackerId: unit.instanceId,
+    targetId: target.instanceId,
+  });
+
+  if (usesProjectileAttack(unit)) {
+    createProjectile(context, {
+      source: unit,
+      target,
+      rawDamage: unit.attackDamage,
+      damageType: "physical",
+      origin: "basic_attack",
+    });
+  } else {
+    dealDamage(context, {
+      sourceId: unit.instanceId,
+      target,
+      rawDamage: unit.attackDamage,
+      damageType: "physical",
+    });
+  }
+
+  grantMana(context, unit, unit.manaPerAttack, "attack");
+  unit.nextAttackTick = context.tick + unit.attackIntervalTicks;
+}
+
+function actUnit(context: CombatContext, unit: CombatRuntimeUnit): void {
+  if (!unit.alive) {
+    return;
+  }
+  if (isStunned(unit, context.tick)) {
+    context.events.push({
+      type: "action_prevented",
+      tick: context.tick,
+      unitId: unit.instanceId,
+      reason: "stun",
+    });
+    return;
+  }
+
+  const target = acquireTarget(unit, context.units);
+  if (target === null) {
+    unit.targetId = null;
+    return;
+  }
+
+  if (unit.targetId !== target.instanceId) {
+    unit.targetId = target.instanceId;
+    context.events.push({
+      type: "target_acquired",
+      tick: context.tick,
+      unitId: unit.instanceId,
+      targetId: target.instanceId,
+    });
+  }
+
+  if (tryCastAbility(context, unit)) {
+    return;
+  }
+
+  if (inAttackRange(unit, target)) {
+    if (context.tick < unit.nextAttackTick) {
+      return;
+    }
+    performBasicAttack(context, unit, target);
+    return;
+  }
+
+  if (context.tick < unit.nextMoveTick) {
+    return;
+  }
+
+  const step = chooseMoveStep(unit, target, context.units, context.bounds);
+  if (step === null) {
+    unit.nextMoveTick = context.tick + 1;
+    return;
+  }
+
+  const occupied = occupancyMap(context.units);
+  const occupant = occupied.get(`${step.q},${step.r}`);
+  if (occupant !== undefined && occupant.instanceId !== unit.instanceId) {
+    unit.nextMoveTick = context.tick + 1;
+    return;
+  }
+
+  const from = applyMove(unit, step);
+  unit.nextMoveTick = context.tick + unit.moveIntervalTicks;
+  context.events.push({
+    type: "unit_moved",
+    tick: context.tick,
+    unitId: unit.instanceId,
+    from,
+    to: { q: step.q, r: step.r },
+  });
+}
+
 /**
  * Deterministic combat loop. Identical seed, CombatInput, and config reproduce
  * the same finalStateHash. Each CombatUnitSnapshot carries the fight-time stats
- * used by that unit. Optional config overrides remain for combat-only tests.
+ * used by that unit. Optional combat-only config supplies mana, abilities,
+ * shields, and other fields that are not on the shared snapshot contract.
  */
 export function simulateCombat(
   rawInput: CombatInput,
@@ -123,6 +256,21 @@ export function simulateCombat(
   const events: CombatEvent[] = [];
   const damageByUnit: Record<string, number> = {};
 
+  const context: CombatContext = {
+    tick: 0,
+    units,
+    projectiles: [],
+    events,
+    damageByUnit,
+    rng,
+    bounds,
+    config,
+    nextProjectileSeq: 0,
+    nextSummonSeq: 0,
+    nextEffectSeq: 0,
+    recursionDepth: 0,
+  };
+
   events.push({
     type: "combat_started",
     tick: 0,
@@ -136,103 +284,28 @@ export function simulateCombat(
 
   while (winner === null && tick < tickCap) {
     tick += 1;
+    context.tick = tick;
 
-    const actors = livingUnits(units).sort((left, right) =>
-      compareUnitIds(left.instanceId, right.instanceId),
-    );
+    expireStatuses(context);
+    expireShields(context);
+    advanceProjectiles(context);
 
-    for (const unit of actors) {
-      if (!unit.alive) {
+    winner = determineWinner(units);
+    if (winner !== null) {
+      endReason = "elimination";
+      break;
+    }
+
+    const actorIds = livingUnits(units)
+      .map((unit) => unit.instanceId)
+      .sort(compareUnitIds);
+
+    for (const actorId of actorIds) {
+      const unit = units.find((candidate) => candidate.instanceId === actorId);
+      if (unit === undefined) {
         continue;
       }
-
-      const target = acquireTarget(unit, units);
-      if (target === null) {
-        unit.targetId = null;
-        continue;
-      }
-
-      if (unit.targetId !== target.instanceId) {
-        unit.targetId = target.instanceId;
-        events.push({
-          type: "target_acquired",
-          tick,
-          unitId: unit.instanceId,
-          targetId: target.instanceId,
-        });
-      }
-
-      if (inAttackRange(unit, target)) {
-        if (tick < unit.nextAttackTick) {
-          continue;
-        }
-
-        const damage = mitigatePhysicalDamage({
-          rawDamage: unit.attackDamage,
-          armor: target.armor,
-        });
-        events.push({
-          type: "basic_attack",
-          tick,
-          attackerId: unit.instanceId,
-          targetId: target.instanceId,
-        });
-        target.health -= damage.mitigatedDamage;
-        recordDamage(damageByUnit, unit.instanceId, damage.mitigatedDamage);
-        events.push({
-          type: "damage_applied",
-          tick,
-          sourceId: unit.instanceId,
-          targetId: target.instanceId,
-          rawDamage: damage.rawDamage,
-          armor: damage.armor,
-          mitigatedDamage: damage.mitigatedDamage,
-          remainingHealth: Math.max(0, target.health),
-          damageType: "physical",
-          formulaStatus: damage.formulaStatus,
-        });
-        unit.nextAttackTick = tick + unit.attackIntervalTicks;
-
-        if (target.health <= 0) {
-          target.health = 0;
-          target.alive = false;
-          target.targetId = null;
-          events.push({
-            type: "unit_died",
-            tick,
-            unitId: target.instanceId,
-            killerId: unit.instanceId,
-          });
-        }
-        continue;
-      }
-
-      if (tick < unit.nextMoveTick) {
-        continue;
-      }
-
-      const step = chooseMoveStep(unit, target, units, bounds);
-      if (step === null) {
-        unit.nextMoveTick = tick + 1;
-        continue;
-      }
-
-      const occupied = occupancyMap(units);
-      const occupant = occupied.get(`${step.q},${step.r}`);
-      if (occupant !== undefined && occupant.instanceId !== unit.instanceId) {
-        unit.nextMoveTick = tick + 1;
-        continue;
-      }
-
-      const from = applyMove(unit, step);
-      unit.nextMoveTick = tick + unit.moveIntervalTicks;
-      events.push({
-        type: "unit_moved",
-        tick,
-        unitId: unit.instanceId,
-        from,
-        to: { q: step.q, r: step.r },
-      });
+      actUnit(context, unit);
     }
 
     winner = determineWinner(units);
@@ -246,8 +319,8 @@ export function simulateCombat(
     endReason = "tick_cap";
   }
 
-  // Mix one RNG sample into the hash input so the seed is consumed even though
-  // current targeting uses deterministic tie-breaks rather than random choice.
+  // Mix one RNG sample into the hash input so the seed is consumed even when
+  // targeting uses deterministic tie-breaks rather than random choice.
   const seedMix = rng.nextUint32();
   const playerDamage = placeholderPlayerDamage(winner, units);
   events.push({
@@ -277,7 +350,7 @@ export function simulateCombat(
     `${input.seed}:${seedMix}`,
     tick,
     winner,
-    units,
+    context,
   );
 
   return {

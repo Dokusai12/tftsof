@@ -1,2 +1,5 @@
+export { dealDamage, dealDamageToId } from "./deal-damage.js";
+export { mitigateMagicDamage } from "./magic.js";
 export { mitigatePhysicalDamage } from "./physical.js";
-export const DAMAGE_STATUS = "physical_armor_placeholder" as const;
+export { mitigateTrueDamage } from "./true-damage.js";
+export const DAMAGE_STATUS = "physical_magic_true" as const;
