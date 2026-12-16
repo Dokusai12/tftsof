@@ -1,0 +1,30 @@
+{
+  "name": "cinderwell",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Cinderwell — independently developed competitive auto-battler (Wave 0 foundation).",
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "preinstall": "node scripts/check-package-manager.mjs",
+    "install:all": "pnpm install",
+    "dev": "pnpm --filter @cinderwell/client dev",
+    "dev:server": "pnpm --filter @cinderwell/server dev",
+    "build": "pnpm typecheck && pnpm -r --if-present build",
+    "typecheck": "tsc -b tsconfig.json --pretty false && pnpm --filter @cinderwell/client typecheck",
+    "test": "pnpm typecheck && vitest run",
+    "content:validate": "pnpm --filter @cinderwell/tools content:validate",
+    "test:e2e": "node scripts/unavailable.mjs test:e2e",
+    "simulate": "node scripts/unavailable.mjs simulate"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

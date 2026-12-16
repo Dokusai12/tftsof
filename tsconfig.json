@@ -1,0 +1,18 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/protocol" },
+    { "path": "./packages/content" },
+    { "path": "./packages/combat" },
+    { "path": "./packages/economy" },
+    { "path": "./packages/engine" },
+    { "path": "./packages/ai" },
+    { "path": "./packages/rendering" },
+    { "path": "./packages/ui" },
+    { "path": "./packages/audio" },
+    { "path": "./packages/testing" },
+    { "path": "./packages/tools" },
+    { "path": "./apps/server" },
+    { "path": "./apps/client" }
+  ]
+}

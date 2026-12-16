@@ -1,0 +1,23 @@
+{
+  "name": "@cinderwell/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -b --pretty false",
+    "typecheck": "tsc -b --pretty false",
+    "start": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@cinderwell/ai": "workspace:*",
+    "@cinderwell/content": "workspace:*",
+    "@cinderwell/engine": "workspace:*",
+    "@cinderwell/protocol": "workspace:*",
+    "@cinderwell/tools": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "tsx": "4.23.16"
+  }
+}
