@@ -59,6 +59,47 @@ export {
   type RosterValidationResult,
 } from "./roster/index.js";
 
+export {
+  CINDERWELL_ARTIFACTS,
+  CINDERWELL_COMPLETED_ITEMS,
+  CINDERWELL_COMPONENTS,
+  CINDERWELL_COMPONENT_IDS,
+  CINDERWELL_CONSUMABLES,
+  CINDERWELL_EMBLEMS,
+  CINDERWELL_ITEM_CATALOGUE,
+  CINDERWELL_ITEM_DESIGN_TARGETS,
+  CINDERWELL_ITEM_HANDLERS,
+  CINDERWELL_ITEM_PACK,
+  CINDERWELL_ITEM_PACK_ID,
+  CINDERWELL_ITEM_PACK_VERSION,
+  CINDERWELL_ITEM_RECIPES,
+  CINDERWELL_RADIANTS,
+  ITEM_ROLES,
+  ITEM_STATS,
+  ITEM_TRIGGERS,
+  applyItemEffect,
+  craftedItem,
+  hasItemHandler,
+  itemCatalogueById,
+  itemHandlerCoverage,
+  itemPackJson,
+  listImplementedItemHandlerIds,
+  recipeKey,
+  resolveItemRecipe,
+  validateCinderwellItems,
+  type ItemCatalogueEntry,
+  type ItemEffect,
+  type ItemEffectInput,
+  type ItemHandler,
+  type ItemResolution,
+  type ItemRole,
+  type ItemStat,
+  type ItemTrigger,
+  type ItemUnitView,
+  type ItemValidationResult,
+} from "./items/index.js";
+
 export const DEFAULT_STUB_PACK_ID = "cinderwell-core-stub" as const;
 export const DEFAULT_ROSTER_PACK_ID = "cinderwell-roster" as const;
+export const DEFAULT_ITEM_PACK_ID = "cinderwell-items" as const;
 export const CONTENT_SCHEMA_VERSION = "0.0.0-wave0" as const;
