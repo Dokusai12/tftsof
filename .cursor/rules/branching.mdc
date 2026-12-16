@@ -1,0 +1,13 @@
+---
+description: Git branching strategy
+alwaysApply: true
+---
+
+# Branching
+
+- Branch from current `main`.
+- Use a dedicated feature branch for each assignment.
+- Commit logical units with descriptive messages.
+- Push the feature branch and open a pull request against `main`.
+- Do not merge unless the assignment or user explicitly asks.
+- Do not rewrite published history on shared branches.

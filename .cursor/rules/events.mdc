@@ -1,0 +1,12 @@
+---
+description: Gameplay event contract rules
+alwaysApply: true
+---
+
+# Events
+
+- Add event types to `gameEventSchema` in `packages/protocol/src/events.ts`.
+- Every event includes `eventId`, `matchId`, `sequence`, `phase`, `priority`, `owner`, and `sourceEventId`.
+- Combat ticks use integer ticks. Rendering frame rate must not affect outcomes.
+- Event handlers must declare ownership and cleanup. Recursion limits belong in the later combat/engine implementation.
+- Do not introduce untyped `any` event payloads.

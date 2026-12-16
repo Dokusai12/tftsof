@@ -1,0 +1,49 @@
+:root {
+  color: #f3e6d4;
+  background: #1a120e;
+  font-family: "Palatino Linotype", Palatino, "Times New Roman", serif;
+}
+
+body {
+  margin: 0;
+}
+
+.shell {
+  max-width: 42rem;
+  margin: 12vh auto;
+  padding: 0 1.5rem;
+}
+
+.eyebrow {
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #c9844a;
+  font-size: 0.8rem;
+}
+
+h1 {
+  font-weight: 500;
+  font-size: 3rem;
+  margin: 0.2rem 0 0.4rem;
+}
+
+.tagline {
+  color: #d7c2a8;
+}
+
+dl {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+dt {
+  color: #c9844a;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+dd {
+  margin: 0.15rem 0 0;
+}
