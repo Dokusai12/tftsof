@@ -7,5 +7,9 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts"],
-  "references": [{ "path": "../protocol" }, { "path": "../content" }]
+  "references": [
+    { "path": "../protocol" },
+    { "path": "../content" },
+    { "path": "../engine" }
+  ]
 }
