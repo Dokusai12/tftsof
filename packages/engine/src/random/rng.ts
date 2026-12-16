@@ -9,6 +9,7 @@ export interface SeededRng {
   nextFloat(): number;
   nextInt(maxExclusive: number): number;
   fork(label: string): SeededRng;
+  getState(): number;
 }
 
 function hashSeed(seed: string): number {
@@ -20,12 +21,8 @@ function hashSeed(seed: string): number {
   return hash >>> 0;
 }
 
-export function createSeededRng(seed: string): SeededRng {
-  if (seed.length === 0) {
-    throw new Error("Seeded RNG requires a non-empty seed.");
-  }
-
-  let state = hashSeed(seed) || 1;
+function createRngFromState(seed: string, initialState: number): SeededRng {
+  let state = initialState >>> 0 || 1;
 
   const nextUint32 = (): number => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -47,5 +44,40 @@ export function createSeededRng(seed: string): SeededRng {
     fork(label: string): SeededRng {
       return createSeededRng(`${seed}::${label}::${nextUint32()}`);
     },
+    getState(): number {
+      return state >>> 0;
+    },
   };
+}
+
+export function createSeededRng(seed: string): SeededRng {
+  if (seed.length === 0) {
+    throw new Error("Seeded RNG requires a non-empty seed.");
+  }
+
+  return createRngFromState(seed, hashSeed(seed) || 1);
+}
+
+export function restoreSeededRng(seed: string, state: number): SeededRng {
+  if (seed.length === 0) {
+    throw new Error("Seeded RNG requires a non-empty seed.");
+  }
+  if (!Number.isInteger(state) || state < 0) {
+    throw new Error("Seeded RNG restore requires a non-negative integer state.");
+  }
+  return createRngFromState(seed, state);
+}
+
+export function shuffleInPlace<T>(items: T[], rng: SeededRng): T[] {
+  for (let index = items.length - 1; index > 0; index -= 1) {
+    const swapIndex = rng.nextInt(index + 1);
+    const current = items[index];
+    const swapped = items[swapIndex];
+    if (current === undefined || swapped === undefined) {
+      throw new Error("Shuffle encountered a sparse array.");
+    }
+    items[index] = swapped;
+    items[swapIndex] = current;
+  }
+  return items;
 }
