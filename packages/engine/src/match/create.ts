@@ -1,12 +1,12 @@
 import type { MatchState } from "@cinderwell/protocol";
 
-import { EngineNotImplementedError } from "../commands/apply.js";
+import { MatchEngine } from "./engine.js";
+import type { CreateMatchRequest } from "./types.js";
 
-export interface CreateMatchRequest {
-  readonly seed: string;
-  readonly contentPackId: string;
+export type { CreateMatchRequest };
+
+export function createMatch(request: CreateMatchRequest): MatchState {
+  return MatchEngine.create(request).getState();
 }
 
-export function createMatch(_request: CreateMatchRequest): MatchState {
-  throw new EngineNotImplementedError("Match creation");
-}
+export { createMatchEngine, MatchEngine } from "./engine.js";
