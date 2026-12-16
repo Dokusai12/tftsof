@@ -9,6 +9,14 @@
       "license": "original-work-in-progress",
       "source": "authored-in-repo",
       "notes": "Schema-valid stub. Not a champion roster."
+    },
+    {
+      "id": "cinderwell-roster",
+      "kind": "content-pack",
+      "path": "assets/packs/cinderwell-roster/pack.json",
+      "license": "original-work-in-progress",
+      "source": "authored-in-repo",
+      "notes": "Original 94-champion Cinderwell roster. Catalogue breadth uses labelled design-target counts. Not Riot content."
     }
   ]
 }
