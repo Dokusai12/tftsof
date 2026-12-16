@@ -27,3 +27,23 @@ export function sampleRngSequence(seed: string, count: number): number[] {
   const rng = createSeededRng(seed);
   return Array.from({ length: count }, () => rng.nextUint32());
 }
+
+export {
+  createCommandCursor,
+  playLegalPlanningTurn,
+  readyLivingPlayersInLobby,
+} from "./legal-bot.js";
+export { parseSimulateArgs, matchSeed, DEFAULT_SIMULATE_MATCHES } from "./simulate-args.js";
+export {
+  HEADLESS_PLAYER_COUNT,
+  matchesAreRepeatable,
+  runHeadlessMatch,
+  type HeadlessMatchResult,
+} from "./simulate-match.js";
+export {
+  batchSucceeded,
+  formatBatchReport,
+  runHeadlessBatch,
+  type HeadlessBatchResult,
+} from "./simulate-batch.js";
+export { runSimulateCli } from "./simulate-cli.js";

@@ -19,7 +19,7 @@
     "test": "pnpm typecheck && vitest run",
     "content:validate": "pnpm --filter @cinderwell/tools content:validate",
     "test:e2e": "node scripts/unavailable.mjs test:e2e",
-    "simulate": "node scripts/unavailable.mjs simulate"
+    "simulate": "tsx scripts/simulate.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
