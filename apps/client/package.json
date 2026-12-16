@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@cinderwell/audio": "workspace:*",
+    "@cinderwell/combat": "workspace:*",
+    "@cinderwell/engine": "workspace:*",
     "@cinderwell/protocol": "workspace:*",
     "@cinderwell/rendering": "workspace:*",
     "@cinderwell/ui": "workspace:*",
