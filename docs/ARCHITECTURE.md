@@ -22,7 +22,7 @@ ui -> protocol
 audio
 testing -> engine, content, protocol
 tools -> content, protocol
-client -> ui, rendering, audio, protocol
+client -> ui, rendering, audio, protocol, engine (local single-player host only)
 server -> engine, ai, content, tools, protocol
 ```
 

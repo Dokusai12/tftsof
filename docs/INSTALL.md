@@ -9,4 +9,4 @@ pnpm content:validate
 pnpm dev
 ```
 
-The client foundation page is not a playable match.
+`pnpm dev` opens the local match client. Start a match from the lobby. The Wave 1 slice is playable for shop, board, and simulated combat. It is not the finished game.

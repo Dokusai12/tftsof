@@ -1,28 +1,26 @@
 # Implementation status
 
-Wave: 0 foundation  
-Playable: no
+Wave: 1 local match slice  
+Playable: local single-player shop, board, and simulated combat only. Not the finished game.
 
 ## Implemented or tested
 
 - Workspace install, typecheck, client/server shells, and content validation command
 - Shared contracts for match state, player state, commands, events, content, combat input/result, and pack loading
 - Seeded RNG
-- Schema rejection of an invalid content stub
+- Headless eight-player match lifecycle, economy shops and shared pools, and deterministic combat simulation
+- Local client match screen driven by the real engine: start match, show live stage/gold/level/shop/bench/board/health, buy/sell/refresh/lock/XP/move through commands
+- Combat playback from stored simulated results
+- Placeholder opponents using simple legal commands, labelled as unfinished AI
 
-## Stubs
+## Stubs and unfinished
 
-- Match creation and command application throw until Wave 1
-- Combat simulation throws
-- Economy shop rolling throws
-- AI command selection throws
-- Rendering package only probes WebGL2
-- UI package only exposes foundation branding
-- Audio package only exposes bus defaults
-- Server hosts `/health` and does not run matches
-- Client shows a non-playable foundation page
-- Content pack contains no champions, items, augments, or encounters
+- Rendering uses labelled placeholder hex tiles and unit markers
+- Internal slice fixture roster, not the release content pack
+- AI package still throws; slice opponents live in the client adapter
+- Items, augments, shared draft, opening-encounter choices, champion abilities
+- Audio playback, multiplayer host, replays UI, Playwright full-match e2e, match-batch simulation
 
 ## Not started
 
-All standard match phases, economy simulation, combat, AI, full UI, multiplayer, replays, e2e playthroughs, and match-batch simulation.
+Complete content pack, intelligent strategic AI, production 3D art, private multiplayer, and release verification.
