@@ -108,7 +108,3 @@ export class CombatNotImplementedError extends Error {
     this.name = "CombatNotImplementedError";
   }
 }
-
-export function simulateCombat(_input: CombatInput): CombatResult {
-  throw new CombatNotImplementedError();
-}
