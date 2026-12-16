@@ -1,0 +1,168 @@
+import { hexDistance } from "../movement/hex-grid.js";
+import { ABILITY_RECURSION_LIMIT } from "../simulation/constants.js";
+import type { CombatContext } from "../simulation/context.js";
+import type { CombatRuntimeUnit } from "../simulation/state.js";
+import { dealDamage } from "../damage/deal-damage.js";
+import { heal } from "../effects/heal.js";
+import { applyShield } from "../effects/shield.js";
+import { applyStatus } from "../effects/status.js";
+import { createProjectile } from "../projectiles/create-projectile.js";
+import { findTargets } from "../targeting/find-targets.js";
+import {
+  BUILTIN_ABILITY_HANDLERS,
+  isCastingDisabled,
+  type AbilityDefinition,
+  type AbilityEffect,
+} from "./definitions.js";
+import { canCast, spendManaForCast } from "./mana.js";
+import { resolveAmount } from "./resolve-amount.js";
+import { summonUnit } from "./summon.js";
+
+export class CombatAbilityError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CombatAbilityError";
+  }
+}
+
+export function resolveAbilityDefinition(
+  context: CombatContext,
+  handlerId: string,
+): AbilityDefinition {
+  const configured = context.config?.abilityHandlers?.[handlerId];
+  if (configured !== undefined) {
+    return configured;
+  }
+  const builtin = BUILTIN_ABILITY_HANDLERS[handlerId];
+  if (builtin !== undefined) {
+    return builtin;
+  }
+  throw new CombatAbilityError(
+    `Unknown ability handler '${handlerId}'. Content abilities must register a typed handler; combat will not substitute a generic effect.`,
+  );
+}
+
+function executeEffect(
+  context: CombatContext,
+  source: CombatRuntimeUnit,
+  effect: AbilityEffect,
+): void {
+  if (context.recursionDepth > ABILITY_RECURSION_LIMIT.value) {
+    throw new CombatAbilityError("Ability effect recursion limit exceeded.");
+  }
+
+  switch (effect.kind) {
+    case "deal_damage": {
+      const amount = resolveAmount(source, effect.amount, effect.amountFrom);
+      for (const target of findTargets(context, source, effect.target)) {
+        dealDamage(context, {
+          sourceId: source.instanceId,
+          target,
+          rawDamage: amount,
+          damageType: effect.damageType,
+        });
+      }
+      return;
+    }
+    case "heal": {
+      const amount = resolveAmount(source, effect.amount, effect.amountFrom);
+      for (const target of findTargets(context, source, effect.target)) {
+        heal(context, { sourceId: source.instanceId, target, amount });
+      }
+      return;
+    }
+    case "shield": {
+      const amount = resolveAmount(source, effect.amount, effect.amountFrom);
+      for (const target of findTargets(context, source, effect.target)) {
+        applyShield(context, {
+          sourceId: source.instanceId,
+          target,
+          amount,
+          durationTicks: effect.durationTicks,
+        });
+      }
+      return;
+    }
+    case "apply_status": {
+      for (const target of findTargets(context, source, effect.target)) {
+        applyStatus(context, {
+          sourceId: source.instanceId,
+          target,
+          kind: effect.status,
+          durationTicks: effect.durationTicks,
+        });
+      }
+      return;
+    }
+    case "create_projectile": {
+      const amount = resolveAmount(source, effect.amount, effect.amountFrom);
+      for (const target of findTargets(context, source, effect.target)) {
+        createProjectile(context, {
+          source,
+          target,
+          rawDamage: amount,
+          damageType: effect.damageType,
+          origin: "ability",
+        });
+      }
+      return;
+    }
+    case "summon": {
+      const count = effect.count ?? 1;
+      for (let index = 0; index < count; index += 1) {
+        summonUnit(context, {
+          source,
+          championId: effect.championId,
+        });
+      }
+      return;
+    }
+    default: {
+      const exhaustive: never = effect;
+      throw new CombatAbilityError(
+        `Unsupported ability effect ${(exhaustive as AbilityEffect).kind}.`,
+      );
+    }
+  }
+}
+
+export function tryCastAbility(
+  context: CombatContext,
+  unit: CombatRuntimeUnit,
+): boolean {
+  if (isCastingDisabled(unit.abilityHandlerId, unit.maxMana) || !canCast(unit, context.tick)) {
+    return false;
+  }
+  if (unit.targetId === null) {
+    return false;
+  }
+  const target = context.units.find((candidate) => candidate.instanceId === unit.targetId);
+  if (target === undefined || !target.alive) {
+    return false;
+  }
+
+  const definition = resolveAbilityDefinition(context, unit.abilityHandlerId);
+  const range = definition.range ?? unit.attackRange;
+  if (hexDistance(unit.hex, target.hex) > range) {
+    return false;
+  }
+
+  spendManaForCast(context, unit);
+  context.events.push({
+    type: "ability_cast",
+    tick: context.tick,
+    unitId: unit.instanceId,
+    targetId: target.instanceId,
+    handlerId: definition.handlerId,
+  });
+
+  context.recursionDepth += 1;
+  for (const effect of definition.effects) {
+    if (!unit.alive) {
+      break;
+    }
+    executeEffect(context, unit, effect);
+  }
+  context.recursionDepth -= 1;
+  return true;
+}

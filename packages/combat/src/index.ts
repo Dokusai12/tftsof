@@ -30,13 +30,25 @@ export {
   BOARD_COLUMNS,
   COMBAT_BOARD_ROWS,
   COMBAT_TICK_CAP,
+  DEFAULT_ABILITY_HANDLER_ID,
+  DEFAULT_ABILITY_STATS,
   DEFAULT_UNIT_STATS,
   DEPLOYMENT_ROWS_PER_PLAYER,
+  NONE_ABILITY_HANDLER_ID,
   PLAYER_DAMAGE_PLACEHOLDER,
   TARGETING_POLICY,
   TICK_DURATION_MS,
 } from "./simulation/constants.js";
+export { mitigateMagicDamage } from "./damage/magic.js";
 export { mitigatePhysicalDamage } from "./damage/physical.js";
+export { mitigateTrueDamage } from "./damage/true-damage.js";
+export { dealDamage } from "./damage/deal-damage.js";
+export { heal } from "./effects/heal.js";
+export { applyShield } from "./effects/shield.js";
+export { applyStatus } from "./effects/status.js";
+export { findTargets } from "./targeting/find-targets.js";
+export { createProjectile } from "./projectiles/create-projectile.js";
+export { summonUnit } from "./abilities/summon.js";
 export {
   defaultCombatBounds,
   hexDistance,
@@ -44,5 +56,10 @@ export {
 } from "./movement/hex-grid.js";
 export type { CombatEvent } from "./simulation/events.js";
 export type { VerificationStatus } from "./simulation/rule-labels.js";
+export {
+  abilityDefinitionSchema,
+  type AbilityDefinition,
+} from "./abilities/definitions.js";
+export { CombatAbilityError } from "./abilities/cast.js";
 
 export const COMBAT_PACKAGE_STATUS = "in_development" as const;

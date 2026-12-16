@@ -10,6 +10,24 @@ import type {
 import type { CombatUnitSnapshot } from "./contracts.js";
 
 export type CombatTeam = "attacker" | "defender";
+export type AttackDelivery = "auto" | "melee" | "projectile";
+export type DamageType = "physical" | "magic" | "true";
+export type StatusKind = "stun";
+
+export interface CombatShield {
+  amount: number;
+  readonly sourceId: UnitInstanceId;
+  readonly appliedTick: number;
+  readonly sequence: number;
+  readonly expiresAtTick: number | null;
+}
+
+export interface CombatStatus {
+  readonly kind: StatusKind;
+  readonly sourceId: UnitInstanceId;
+  readonly appliedTick: number;
+  untilTick: number;
+}
 
 export interface CombatRuntimeUnit {
   readonly instanceId: UnitInstanceId;
@@ -26,10 +44,23 @@ export interface CombatRuntimeUnit {
   readonly attackRange: number;
   readonly attackIntervalTicks: number;
   readonly moveIntervalTicks: number;
+  readonly maxMana: number;
+  mana: number;
+  readonly manaPerAttack: number;
+  readonly manaPerDamageTaken: number;
+  readonly magicResist: number;
+  readonly abilityPower: number;
+  readonly manaLockTicks: number;
+  readonly abilityHandlerId: string;
+  readonly attackDelivery: AttackDelivery;
+  manaLockUntilTick: number;
   nextAttackTick: number;
   nextMoveTick: number;
   targetId: UnitInstanceId | null;
   alive: boolean;
+  shields: CombatShield[];
+  statuses: CombatStatus[];
+  readonly summoned: boolean;
 }
 
 function runtimeStats(unit: CombatRuntimeUnit): ChampionCombatStats {
@@ -52,4 +83,28 @@ export function toSnapshot(unit: CombatRuntimeUnit): CombatUnitSnapshot {
     itemIds: [...unit.itemIds],
     stats: runtimeStats(unit),
   };
+}
+
+export function shieldTotal(unit: CombatRuntimeUnit): number {
+  return unit.shields.reduce((sum, shield) => sum + shield.amount, 0);
+}
+
+export function isStunned(unit: CombatRuntimeUnit, tick: number): boolean {
+  return unit.statuses.some(
+    (status) => status.kind === "stun" && tick < status.untilTick,
+  );
+}
+
+export function isManaLocked(unit: CombatRuntimeUnit, tick: number): boolean {
+  return tick < unit.manaLockUntilTick;
+}
+
+export function usesProjectileAttack(unit: CombatRuntimeUnit): boolean {
+  if (unit.attackDelivery === "projectile") {
+    return true;
+  }
+  if (unit.attackDelivery === "melee") {
+    return false;
+  }
+  return unit.attackRange > 1;
 }

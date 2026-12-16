@@ -173,5 +173,106 @@ export const UNIT_ACTION_ORDER = {
   status: "assumption" as const,
   source: "docs/mechanics.md — deterministic tie-breaks are not documented",
   notes:
-    "Each tick, living units act in ascending instanceId order. Damage applies immediately.",
+    "Each tick, statuses and shields expire, projectiles advance, then living units act in ascending instanceId order. Casts resolve before basic attacks.",
 };
+
+/**
+ * Combat-only unit stats. ChampionCombatStats on CombatInput does not carry
+ * mana, magic resist, or ability power, and the shared snapshot contract is
+ * unchanged. These defaults are labelled placeholders.
+ */
+export const DEFAULT_ABILITY_STATS = {
+  maxMana: {
+    value: 60,
+    status: "assumption",
+    source: "docs/mechanics.md — mana gain from attacks and from damage taken is not documented",
+    notes: "Placeholder mana pool. maxMana 0 disables casting for that unit.",
+  },
+  startingMana: {
+    value: 0,
+    status: "assumption",
+    source: "docs/mechanics.md — starting mana is not documented",
+    notes: "Placeholder starting mana.",
+  },
+  manaPerAttack: {
+    value: 10,
+    status: "assumption",
+    source: "docs/mechanics.md — mana gain from attacks is not documented",
+    notes: "Placeholder mana granted when a basic attack is performed, unless mana-locked.",
+  },
+  manaPerDamageTaken: {
+    value: 5,
+    status: "assumption",
+    source: "docs/mechanics.md — mana gain from damage taken is not documented",
+    notes: "Placeholder mana granted when health damage is received, unless mana-locked.",
+  },
+  magicResist: {
+    value: 20,
+    status: "assumption",
+    source: "CombatInput has no magic-resist field",
+    notes: "Placeholder magic resist for magic-damage mitigation.",
+  },
+  abilityPower: {
+    value: 40,
+    status: "assumption",
+    source: "CombatInput has no ability-power field",
+    notes: "Placeholder ability power used by the default combat ability.",
+  },
+  manaLockTicks: {
+    value: 16,
+    status: "assumption",
+    source: "No opened source stated post-cast mana lock duration",
+    notes: "Placeholder ticks after a cast during which the unit cannot gain mana.",
+  },
+} as const satisfies Record<string, LabelledCombatRule<number>>;
+
+export const DEFAULT_ABILITY_HANDLER_ID = {
+  value: "cinderwell.combat.default_strike",
+  status: "assumption" as const,
+  source: "CombatInput does not carry ability handler ids",
+  notes:
+    "Combat-only default handler. Content abilityHandlerId values are not on CombatUnitSnapshot, so simulateCombat uses this labelled default unless config overrides it.",
+};
+
+/**
+ * Magic damage after magic resist. No official Set 19 magic-resist formula was opened.
+ */
+export const MAGIC_RESIST_MITIGATION = {
+  numerator: {
+    value: 100,
+    status: "assumption",
+    source: "No opened Set 19 source stated the magic-resist formula",
+    notes:
+      "Placeholder: mitigated = max(1, floor(raw * 100 / (100 + max(0, magicResist)))) when raw > 0.",
+  },
+  minimumDamageWhenRawPositive: {
+    value: 1,
+    status: "assumption",
+    source: "No opened source stated a minimum magic-damage rule",
+    notes: "Placeholder floor so positive raw magic damage is never fully negated.",
+  },
+} as const satisfies Record<string, LabelledCombatRule<number>>;
+
+export const PROJECTILE_TRAVEL = {
+  speedHexesPerTick: {
+    value: 1,
+    status: "assumption",
+    source: "docs/mechanics.md — projectile travel is not documented",
+    notes: "Placeholder homing speed. Range-1 basic attacks remain instant melee hits.",
+  },
+  meleeRangeThreshold: {
+    value: 1,
+    status: "assumption",
+    source: "No opened source stated which attacks are melee",
+    notes: "Units with attackRange 1 deal instant physical damage. Longer range creates a projectile.",
+  },
+} as const satisfies Record<string, LabelledCombatRule<number>>;
+
+export const ABILITY_RECURSION_LIMIT = {
+  value: 8,
+  status: "assumption" as const,
+  source: "Combat specification requires recursion limits; no official number was opened",
+  notes: "Ability effect execution cannot recurse deeper than this bound.",
+};
+
+export const NONE_ABILITY_HANDLER_ID = "none" as const;

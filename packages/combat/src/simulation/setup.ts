@@ -14,6 +14,7 @@ import {
 } from "./constants.js";
 import type { CombatInput, CombatUnitSnapshot } from "./contracts.js";
 import {
+  resolveAbilityStats,
   resolveCombatStats,
   type CombatSimulationConfig,
 } from "./profiles.js";
@@ -71,7 +72,8 @@ function spawnUnit(
   config: CombatSimulationConfig | undefined,
 ): CombatRuntimeUnit {
   const stats = resolveCombatStats(snapshot, config);
-  return {
+  const ability = resolveAbilityStats(snapshot, config);
+  const unit: CombatRuntimeUnit = {
     instanceId: snapshot.instanceId,
     championId: snapshot.championId,
     starLevel: snapshot.starLevel,
@@ -86,11 +88,44 @@ function spawnUnit(
     attackRange: stats.attackRange,
     attackIntervalTicks: stats.attackIntervalTicks,
     moveIntervalTicks: stats.moveIntervalTicks,
+    maxMana: ability.maxMana,
+    mana: ability.startingMana,
+    manaPerAttack: ability.manaPerAttack,
+    manaPerDamageTaken: ability.manaPerDamageTaken,
+    magicResist: ability.magicResist,
+    abilityPower: ability.abilityPower,
+    manaLockTicks: ability.manaLockTicks,
+    abilityHandlerId: ability.abilityHandlerId,
+    attackDelivery: ability.attackDelivery,
+    manaLockUntilTick: 0,
     nextAttackTick: 1,
     nextMoveTick: 1,
     targetId: null,
     alive: true,
+    shields: [],
+    statuses: [],
+    summoned: false,
   };
+
+  if (ability.startingShield > 0) {
+    unit.shields.push({
+      amount: ability.startingShield,
+      sourceId: unit.instanceId,
+      appliedTick: 0,
+      sequence: 0,
+      expiresAtTick: null,
+    });
+  }
+  if (ability.startingStunTicks > 0) {
+    unit.statuses.push({
+      kind: "stun",
+      sourceId: unit.instanceId,
+      appliedTick: 0,
+      untilTick: 1 + ability.startingStunTicks,
+    });
+  }
+
+  return unit;
 }
 
 export function spawnCombatUnits(

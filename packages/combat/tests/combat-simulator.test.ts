@@ -190,18 +190,21 @@ describe("combat simulator", () => {
             maxHealth: 500,
             attackRange: 1,
             moveIntervalTicks: 1,
+            maxMana: 0,
           },
           "atk-block": {
             attackDamage: 0,
             maxHealth: 500,
             attackRange: 4,
             moveIntervalTicks: 100,
+            maxMana: 0,
           },
           "def-1": {
             attackDamage: 0,
             maxHealth: 500,
             attackRange: 4,
             moveIntervalTicks: 100,
+            maxMana: 0,
           },
         },
       },
@@ -240,8 +243,8 @@ describe("combat simulator", () => {
       {
         tickCap,
         unitStats: {
-          "atk-1": { attackDamage: 0, maxHealth: 500, attackRange: 1 },
-          "def-1": { attackDamage: 0, maxHealth: 500, attackRange: 1 },
+          "atk-1": { attackDamage: 0, maxHealth: 500, attackRange: 1, maxMana: 0 },
+          "def-1": { attackDamage: 0, maxHealth: 500, attackRange: 1, maxMana: 0 },
         },
       },
     );
@@ -298,8 +301,20 @@ describe("combat simulator", () => {
       "src/simulation/rng.ts",
       "src/simulation/setup.ts",
       "src/targeting/acquire-target.ts",
+      "src/targeting/find-targets.ts",
       "src/movement/pathfind.ts",
       "src/damage/physical.ts",
+      "src/damage/magic.ts",
+      "src/damage/true-damage.ts",
+      "src/damage/deal-damage.ts",
+      "src/abilities/cast.ts",
+      "src/abilities/mana.ts",
+      "src/abilities/summon.ts",
+      "src/effects/heal.ts",
+      "src/effects/shield.ts",
+      "src/effects/status.ts",
+      "src/projectiles/create-projectile.ts",
+      "src/projectiles/advance.ts",
     ];
     for (const relative of files) {
       const source = readFileSync(resolve(packageRoot, relative), "utf8");
