@@ -40,6 +40,9 @@ export const MATCH_ASSUMPTIONS = {
   interestCap: 5,
   pvpWinGold: 1,
   maxRounds: 80,
+  maxRoundsStatus: "labelled_assumption",
+  maxRoundsNotes:
+    "Safety cap so a match cannot run forever. Last resort only. A finished match ends when one player remains.",
 } as const;
 
 /** XP required to leave the given level. Index is current level. */

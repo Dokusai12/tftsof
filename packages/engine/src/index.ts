@@ -13,6 +13,12 @@ export { createReplayRecord, replayCommands, restoreReplay } from "./replay/repl
 export { MATCH_ASSUMPTIONS, ASSUMPTION_STATUS } from "./assumptions.js";
 export { describeRound, type RoundDescriptor, type RoundKind } from "./rounds/schedule.js";
 export type { PendingCombat, CombatResolver } from "./combat/handoff.js";
+export {
+  PLAYER_DAMAGE_VERIFICATION,
+  STAGE_BASE_PLAYER_DAMAGE,
+  matchPlayerDamage,
+  playerDamageFromCombatResult,
+} from "./combat/player-damage.js";
 export { hashCanonical } from "./hash.js";
 export {
   INTERNAL_SLICE_BASE_STATS,
