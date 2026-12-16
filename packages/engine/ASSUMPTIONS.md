@@ -28,9 +28,14 @@ Repository `docs/MECHANICS.md` still says numerical rules are unfrozen. Project 
 | Last two double KO | Higher remaining health, then player id, is winner | Same tie-break assumption |
 | Odd player ghost | Lowest remaining unpaired player faces a ghost of another living board | Ghost armies exist; pairing algorithm unverified |
 | Ghost damage | Ghost win deals the submitted player damage; ghost loss deals 0 | Unverified community description |
-| Draw damage | Both players take `CombatResult.playerDamage` | Combat result has one damage field |
-| Max rounds | 80, then remaining players ranked by health | Safety cap so matches terminate; not a reference rule |
+| Stage base player damage | 0, 2, 6, 7, 10, 12, 17, then 150 at stage 8+ | Partially verified Set 19 tables in project mechanics research. Not restated in patch 19.2 notes |
+| Survivor player damage | +1 per surviving unit, regardless of cost or star | TFT Flow and TFTClimb statement. NoxuTFT cost/star sentence is unresolved |
+| Minimum 1 damage on a loss | Not applied | Unverified wiki statement |
+| Timeout as a loss for both players | Not applied; draws deal 0 | Unverified wiki statement |
+| PvE loss player damage | Same stage formula if the player loses a PvE fight | Unverified; no official Set 19 PvE damage rule was opened |
+| Draw damage | Draws deal 0 | Combat result has one damage field; timeout double-loss is unverified |
+| Max rounds | 80, then remaining players ranked by health | Safety cap so matches terminate; not a reference rule. Last resort only |
 | Planning / combat timers | None; host advances planning and submits combat results | Per-round timers were not found |
 | Shop refresh / buy / reroll | Empty offers stay empty; `refresh_shop` and unaffordable buys reject | Economy shop rolling is a separate package |
 
-Combat winners and player damage are **not** invented by this engine. The engine builds `CombatInput` snapshots and waits for a host or combat simulator to submit `CombatResult`. Tests submit host fixtures for that handoff. Those fixtures are not combat simulation.
+Combat winners are **not** invented by this engine. The engine builds `CombatInput` snapshots and resolves them with `simulateCombat`. `CombatResult.playerDamage` remains a combat-package survivor-count placeholder because `CombatInput` has no stage. The match engine applies the labelled stage table above when reducing player health.
