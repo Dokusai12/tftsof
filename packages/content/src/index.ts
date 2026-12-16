@@ -58,7 +58,33 @@ export {
   type RosterChampionCatalogueEntry,
   type RosterValidationResult,
 } from "./roster/index.js";
+export {
+  AUGMENT_CATEGORIES,
+  AUGMENT_TIERS,
+  CINDERWELL_AUGMENT_CATALOGUE,
+  CINDERWELL_AUGMENT_DEFINITIONS,
+  CINDERWELL_AUGMENT_DESIGN_TARGETS,
+  CINDERWELL_AUGMENT_HANDLERS,
+  CINDERWELL_AUGMENT_PACK,
+  CINDERWELL_AUGMENT_PACK_ID,
+  CINDERWELL_AUGMENT_PACK_VERSION,
+  DEFAULT_AUGMENT_PLAYER_VIEW,
+  applyAugment,
+  augmentCatalogueById,
+  augmentHandlerCoverage,
+  augmentPackJson,
+  hasAugmentHandler,
+  listImplementedAugmentHandlerIds,
+  validateCinderwellAugments,
+  type AugmentCategory,
+  type AugmentPlayerView,
+  type AugmentResolution,
+  type AugmentTier,
+  type AugmentValidationResult,
+  type CinderwellAugmentCatalogueEntry,
+} from "./augments/index.js";
 
 export const DEFAULT_STUB_PACK_ID = "cinderwell-core-stub" as const;
 export const DEFAULT_ROSTER_PACK_ID = "cinderwell-roster" as const;
+export const DEFAULT_AUGMENT_PACK_ID = "cinderwell-augments" as const;
 export const CONTENT_SCHEMA_VERSION = "0.0.0-wave0" as const;
