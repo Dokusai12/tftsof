@@ -1,1 +1,6 @@
-export const UPGRADES_STATUS = "stub" as const;
+export {
+  combineStarUpgrades,
+  countChampionCopies,
+  findOwnedUnit,
+  type CombineResult,
+} from "./combine.js";
