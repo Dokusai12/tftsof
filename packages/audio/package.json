@@ -7,10 +7,12 @@
     ".": {
       "types": "./src/index.ts",
       "import": "./src/index.ts"
-    }
+    },
+    "./provenance.json": "./provenance.json"
   },
   "scripts": {
     "build": "tsc -b --pretty false",
-    "typecheck": "tsc -b --pretty false"
+    "typecheck": "tsc -b --pretty false",
+    "test": "cd ../.. && vitest run packages/audio"
   }
 }
