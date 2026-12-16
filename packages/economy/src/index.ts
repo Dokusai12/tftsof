@@ -1,28 +1,83 @@
 import type { PlayerState, SharedPoolState } from "@cinderwell/protocol";
-import type { RulesetDefinition } from "@cinderwell/content";
 
-export interface EconomyTables {
-  readonly ruleset: RulesetDefinition;
-}
+export {
+  CINDERWELL_ECONOMY_TABLES,
+  ECONOMY_TABLES_VERSION,
+  SHOP_ODDS_COSTS,
+  copiesForChampionCost,
+  oddsColumnForChampionCost,
+  type EconomyTables,
+  type ShopOddsCost,
+  type ShopOddsPercents,
+} from "./tables/index.js";
+export {
+  VERIFICATION_STATUSES,
+  labelled,
+  type LabelledValue,
+  type VerificationStatus,
+} from "./tables/verification.js";
+export { createSeededRng, type SeededRng } from "./random/index.js";
+export {
+  computeBuyCost,
+  computeInterest,
+  computeRoundIncome,
+  computeSellValue,
+  computeStreakGold,
+  computeWinGold,
+  copiesForStarLevel,
+  grantGold,
+  lookupPassiveIncome,
+  parseStageRound,
+  spendGold,
+  type IncomeBreakdown,
+  type InterestModifiers,
+} from "./gold/index.js";
+export {
+  applyExperience,
+  buyExperience,
+  experienceRequiredToReach,
+  grantPassiveExperience,
+} from "./experience/index.js";
+export {
+  auditPoolConservation,
+  createSharedPool,
+  ownedCopiesFromPlayer,
+  ownedCopiesFromUnits,
+  remainingCopies,
+  reservedCopiesFromShop,
+  returnPlayerUnitsToPool,
+  returnPoolCopies,
+  returnShopReservations,
+  takePoolCopies,
+  type PoolConservationReport,
+} from "./pools/index.js";
+export {
+  combineStarUpgrades,
+  countChampionCopies,
+  findOwnedUnit,
+  type CombineResult,
+} from "./upgrades/index.js";
+export {
+  assertNormalizedOdds,
+  buyShopOffer,
+  createEmptyShop,
+  grantFreeRerolls,
+  lookupShopOddsPercents,
+  normalizeShopOdds,
+  refreshShop,
+  releaseEliminatedPlayer,
+  rerollShop,
+  rollShop,
+  rollShopCost,
+  sellOwnedUnit,
+  setShopLock,
+  type NormalizedOdds,
+  type SellMutation,
+  type ShopMutation,
+  type ShopRollRequest,
+} from "./shop/index.js";
+export { economyFail, economyOk, type EconomyFailure, type EconomyResult, type EconomySuccess } from "./result.js";
 
-export interface ShopRollRequest {
-  readonly player: PlayerState;
-  readonly pool: SharedPoolState;
-  readonly tables: EconomyTables;
-  readonly seed: string;
-}
-
-export class EconomyNotImplementedError extends Error {
-  constructor(system: string) {
-    super(`${system} is not implemented in Wave 0.`);
-    this.name = "EconomyNotImplementedError";
-  }
-}
-
-export function rollShop(_request: ShopRollRequest): PlayerState["shop"] {
-  throw new EconomyNotImplementedError("Shop rolling");
-}
-
-export const ECONOMY_PACKAGE_STATUS = "stub" as const;
+export const ECONOMY_PACKAGE_STATUS = "implemented" as const;
 
 export type { PlayerState, SharedPoolState };
