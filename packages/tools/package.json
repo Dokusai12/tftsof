@@ -12,10 +12,12 @@
   "scripts": {
     "build": "tsc -b --pretty false",
     "typecheck": "tsc -b --pretty false",
-    "content:validate": "tsx src/content-validate.ts"
+    "content:validate": "tsx src/content-validate.ts",
+    "test": "vitest run tests"
   },
   "dependencies": {
     "@cinderwell/content": "workspace:*",
+    "@cinderwell/engine": "workspace:*",
     "@cinderwell/protocol": "workspace:*"
   },
   "devDependencies": {

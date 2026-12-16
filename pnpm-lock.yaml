@@ -206,6 +206,9 @@ importers:
       '@cinderwell/content':
         specifier: workspace:*
         version: link:../content
+      '@cinderwell/engine':
+        specifier: workspace:*
+        version: link:../engine
       '@cinderwell/protocol':
         specifier: workspace:*
         version: link:../protocol
