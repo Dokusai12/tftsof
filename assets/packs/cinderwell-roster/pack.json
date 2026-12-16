@@ -1,0 +1,1254 @@
+{
+  "packId": "cinderwell-roster",
+  "packVersion": "0.1.0-roster",
+  "displayName": "Cinderwell Roster",
+  "status": "in_development",
+  "provenance": "Independently authored original Cinderwell champions, traits, and ability handlers. Catalogue breadth follows labelled design targets from researched reference counts. Not Riot content and not copied champion stats.",
+  "ruleset": {
+    "rulesetVersion": "0.0.0-unfrozen",
+    "shopOfferCount": 5,
+    "benchSlotCount": 9,
+    "boardColumns": 7,
+    "deploymentRowsPerPlayer": 4,
+    "shopOddsByLevel": [],
+    "notes": "Cost spread is a labelled design target: 1-cost 15, 2-cost 18, 3-cost 16, 4-cost 22, 5-cost 19, 7-cost 4. Shop odds rows stay empty until the economy package publishes sourced tables into content."
+  },
+  "champions": [
+    {
+      "id": "cinderwell-wicklet",
+      "name": "Wicklet",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-longshot"
+      ],
+      "abilityHandlerId": "cinderwell.wicklet.sparkwick",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-brasslet",
+      "name": "Brasslet",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.brasslet.plateclick",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-glasskip",
+      "name": "Glasskip",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-kindler"
+      ],
+      "abilityHandlerId": "cinderwell.glasskip.shardseed",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-foamstep",
+      "name": "Foamstep",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-veinrunner"
+      ],
+      "abilityHandlerId": "cinderwell.foamstep.undertow",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-sapweaver",
+      "name": "Sapweaver",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-rootchoir",
+        "cinderwell-hearthkeeper"
+      ],
+      "abilityHandlerId": "cinderwell.sapweaver.greenhush",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-mossanvil",
+      "name": "Mossanvil",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-rootchoir",
+        "cinderwell-anvilkin"
+      ],
+      "abilityHandlerId": "cinderwell.mossanvil.rootbrace",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-loomkit",
+      "name": "Loomkit",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-skyloom",
+        "cinderwell-sparrer"
+      ],
+      "abilityHandlerId": "cinderwell.loomkit.crosswind",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-draftpage",
+      "name": "Draftpage",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-skyloom",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.draftpage.paperstorm",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-hollowpip",
+      "name": "Hollowpip",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-hollowcourt",
+        "cinderwell-veinrunner"
+      ],
+      "abilityHandlerId": "cinderwell.hollowpip.coinstab",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-courtmote",
+      "name": "Courtmote",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-hollowcourt",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.courtmote.writmark",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-sunmote",
+      "name": "Sunmote",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-sunvein",
+        "cinderwell-longshot"
+      ],
+      "abilityHandlerId": "cinderwell.sunmote.glarebolt",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-dunewick",
+      "name": "Dunewick",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-sunvein",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.dunewick.sandbar",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-frostnib",
+      "name": "Frostnib",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-frostkiln",
+        "cinderwell-anvilkin"
+      ],
+      "abilityHandlerId": "cinderwell.frostnib.rimebite",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-rimepage",
+      "name": "Rimepage",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-frostkiln",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.rimepage.coldscript",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-nightseed",
+      "name": "Nightseed",
+      "cost": 1,
+      "traitIds": [
+        "cinderwell-nightorchard",
+        "cinderwell-kindler"
+      ],
+      "abilityHandlerId": "cinderwell.nightseed.moonpod",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-kilnrunner",
+      "name": "Kilnrunner",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-veinrunner"
+      ],
+      "abilityHandlerId": "cinderwell.kilnrunner.emberblink",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-cinderlatch",
+      "name": "Cinderlatch",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-sparrer"
+      ],
+      "abilityHandlerId": "cinderwell.cinderlatch.twinlatch",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-tidehook",
+      "name": "Tidehook",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.tidehook.harborpull",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-brinecantor",
+      "name": "Brinecantor",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.brinecantor.saltline",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-rootcant",
+      "name": "Rootcant",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-rootchoir",
+        "cinderwell-cinderseer"
+      ],
+      "abilityHandlerId": "cinderwell.rootcant.twinbark",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-thornstep",
+      "name": "Thornstep",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-rootchoir",
+        "cinderwell-veinrunner"
+      ],
+      "abilityHandlerId": "cinderwell.thornstep.briartrail",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-skyreel",
+      "name": "Skyreel",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-skyloom",
+        "cinderwell-longshot"
+      ],
+      "abilityHandlerId": "cinderwell.skyreel.throughshot",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-galebind",
+      "name": "Galebind",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-skyloom",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.galebind.backgust",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-hollowfactor",
+      "name": "Hollowfactor",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-hollowcourt",
+        "cinderwell-wellward"
+      ],
+      "abilityHandlerId": "cinderwell.hollowfactor.wellcircle",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-veilscrivener",
+      "name": "Veilscrivener",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-hollowcourt",
+        "cinderwell-cinderseer"
+      ],
+      "abilityHandlerId": "cinderwell.veilscrivener.inkhush",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-sunthread",
+      "name": "Sunthread",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-sunvein",
+        "cinderwell-prismthread"
+      ],
+      "abilityHandlerId": "cinderwell.sunthread.warmstitch",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-miragepick",
+      "name": "Miragepick",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-sunvein",
+        "cinderwell-veinrunner"
+      ],
+      "abilityHandlerId": "cinderwell.miragepick.heatstep",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-rimeward",
+      "name": "Rimeward",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-frostkiln",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.rimeward.frostpulse",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-hailquill",
+      "name": "Hailquill",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-frostkiln",
+        "cinderwell-longshot"
+      ],
+      "abilityHandlerId": "cinderwell.hailquill.rimemark",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-orchardknife",
+      "name": "Orchardknife",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-nightorchard",
+        "cinderwell-sparrer"
+      ],
+      "abilityHandlerId": "cinderwell.orchardknife.sapcut",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-duskpod",
+      "name": "Duskpod",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-nightorchard",
+        "cinderwell-kindler"
+      ],
+      "abilityHandlerId": "cinderwell.duskpod.twinhatch",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-brasschoir",
+      "name": "Brasschoir",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-hearthkeeper"
+      ],
+      "abilityHandlerId": "cinderwell.brasschoir.kilnhymn",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-glasswell",
+      "name": "Glasswell",
+      "cost": 2,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-wellward"
+      ],
+      "abilityHandlerId": "cinderwell.glasswell.pairward",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-forgecantor",
+      "name": "Forgecantor",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.forgecantor.emberdetonate",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-anvilwake",
+      "name": "Anvilwake",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-anvilkin"
+      ],
+      "abilityHandlerId": "cinderwell.anvilwake.groundslam",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-reefbinder",
+      "name": "Reefbinder",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-wellward"
+      ],
+      "abilityHandlerId": "cinderwell.reefbinder.saltether",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-canopyshot",
+      "name": "Canopyshot",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-rootchoir",
+        "cinderwell-longshot"
+      ],
+      "abilityHandlerId": "cinderwell.canopyshot.needlerain",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-grovewarden",
+      "name": "Grovewarden",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-rootchoir",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.grovewarden.heartroot",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-loommarshal",
+      "name": "Loommarshal",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-skyloom",
+        "cinderwell-sparrer"
+      ],
+      "abilityHandlerId": "cinderwell.loommarshal.carrycut",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-cloudbinder",
+      "name": "Cloudbinder",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-skyloom",
+        "cinderwell-cinderseer"
+      ],
+      "abilityHandlerId": "cinderwell.cloudbinder.liftveil",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-courtbailiff",
+      "name": "Courtbailiff",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-hollowcourt",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.courtbailiff.writtaunt",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-nightledger",
+      "name": "Nightledger",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-hollowcourt",
+        "cinderwell-prismthread"
+      ],
+      "abilityHandlerId": "cinderwell.nightledger.armorseize",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-dunelens",
+      "name": "Dunelens",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-sunvein",
+        "cinderwell-cinderseer"
+      ],
+      "abilityHandlerId": "cinderwell.dunelens.farflare",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-heatmirage",
+      "name": "Heatmirage",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-sunvein",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.heatmirage.falsebody",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-kilnrime",
+      "name": "Kilnrime",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-frostkiln",
+        "cinderwell-anvilkin"
+      ],
+      "abilityHandlerId": "cinderwell.kilnrime.latefrost",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-northloom",
+      "name": "Northloom",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-frostkiln",
+        "cinderwell-sparrer"
+      ],
+      "abilityHandlerId": "cinderwell.northloom.iceline",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-thornchoir",
+      "name": "Thornchoir",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-nightorchard",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.thornchoir.briarspread",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-moonlace",
+      "name": "Moonlace",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-nightorchard",
+        "cinderwell-hearthkeeper"
+      ],
+      "abilityHandlerId": "cinderwell.moonlace.sharelace",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-tidefoil",
+      "name": "Tidefoil",
+      "cost": 3,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-sparrer"
+      ],
+      "abilityHandlerId": "cinderwell.tidefoil.glassriposte",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-firstspark",
+      "name": "Firstspark",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-cinderseer"
+      ],
+      "abilityHandlerId": "cinderwell.firstspark.kindlechain",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-vaultkiln",
+      "name": "Vaultkiln",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.vaultkiln.doorward",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-emberduelist",
+      "name": "Emberduelist",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-sparrer"
+      ],
+      "abilityHandlerId": "cinderwell.emberduelist.riposteheat",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-harborcrown",
+      "name": "Harborcrown",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-longshot"
+      ],
+      "abilityHandlerId": "cinderwell.harborcrown.tidevolley",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-deepglass",
+      "name": "Deepglass",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-anvilkin"
+      ],
+      "abilityHandlerId": "cinderwell.deepglass.pressurebreak",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-choirthorn",
+      "name": "Choirthorn",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-rootchoir",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.choirthorn.canticlebind",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-groveheart",
+      "name": "Groveheart",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-rootchoir",
+        "cinderwell-hearthkeeper"
+      ],
+      "abilityHandlerId": "cinderwell.groveheart.bloomwell",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-highloom",
+      "name": "Highloom",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-skyloom",
+        "cinderwell-longshot"
+      ],
+      "abilityHandlerId": "cinderwell.highloom.skylance",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-stormpage",
+      "name": "Stormpage",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-skyloom",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.stormpage.sheetlightning",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-courtregent",
+      "name": "Courtregent",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-hollowcourt",
+        "cinderwell-anvilkin"
+      ],
+      "abilityHandlerId": "cinderwell.courtregent.gavelcrush",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-maskrunner",
+      "name": "Maskrunner",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-hollowcourt",
+        "cinderwell-veinrunner"
+      ],
+      "abilityHandlerId": "cinderwell.maskrunner.swapmask",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-sundialist",
+      "name": "Sundialist",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-sunvein",
+        "cinderwell-wellward"
+      ],
+      "abilityHandlerId": "cinderwell.sundialist.hourward",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-glassdune",
+      "name": "Glassdune",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-sunvein",
+        "cinderwell-longshot"
+      ],
+      "abilityHandlerId": "cinderwell.glassdune.shardfan",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-frostmarshal",
+      "name": "Frostmarshal",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-frostkiln",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.frostmarshal.rimewall",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-rimeoracle",
+      "name": "Rimeoracle",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-frostkiln",
+        "cinderwell-cinderseer"
+      ],
+      "abilityHandlerId": "cinderwell.rimeoracle.stillomen",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-nightregent",
+      "name": "Nightregent",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-nightorchard",
+        "cinderwell-anvilkin"
+      ],
+      "abilityHandlerId": "cinderwell.nightregent.orchardfall",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-bloomknife",
+      "name": "Bloomknife",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-nightorchard",
+        "cinderwell-veinrunner"
+      ],
+      "abilityHandlerId": "cinderwell.bloomknife.petalexecute",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-prismkiln",
+      "name": "Prismkiln",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-prismthread"
+      ],
+      "abilityHandlerId": "cinderwell.prismkiln.splitheat",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-tideprism",
+      "name": "Tideprism",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-prismthread"
+      ],
+      "abilityHandlerId": "cinderwell.tideprism.refractshield",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-skywell",
+      "name": "Skywell",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-skyloom",
+        "cinderwell-wellward"
+      ],
+      "abilityHandlerId": "cinderwell.skywell.updraftward",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-rootkindle",
+      "name": "Rootkindle",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-rootchoir",
+        "cinderwell-kindler"
+      ],
+      "abilityHandlerId": "cinderwell.rootkindle.grovehatch",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-sunwarden",
+      "name": "Sunwarden",
+      "cost": 4,
+      "traitIds": [
+        "cinderwell-sunvein",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.sunwarden.noonstand",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-kilnsovereign",
+      "name": "Kilnsovereign",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-anvilkin"
+      ],
+      "abilityHandlerId": "cinderwell.kilnsovereign.hearthquake",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-tideoracle",
+      "name": "Tideoracle",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-cinderseer"
+      ],
+      "abilityHandlerId": "cinderwell.tideoracle.undertowrite",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-rootmother",
+      "name": "Rootmother",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-rootchoir",
+        "cinderwell-hearthkeeper"
+      ],
+      "abilityHandlerId": "cinderwell.rootmother.choirbloom",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-skyarchitect",
+      "name": "Skyarchitect",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-skyloom",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.skyarchitect.loomlattice",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-hollowduke",
+      "name": "Hollowduke",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-hollowcourt",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.hollowduke.courtlock",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-sunmarshal",
+      "name": "Sunmarshal",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-sunvein",
+        "cinderwell-longshot"
+      ],
+      "abilityHandlerId": "cinderwell.sunmarshal.zenithvolley",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-frostqueen",
+      "name": "Frostqueen",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-frostkiln",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.frostqueen.winteredict",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-nightmatron",
+      "name": "Nightmatron",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-nightorchard",
+        "cinderwell-kindler"
+      ],
+      "abilityHandlerId": "cinderwell.nightmatron.orchardwake",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-wellheart",
+      "name": "Wellheart",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-tideglass",
+        "cinderwell-wellward"
+      ],
+      "abilityHandlerId": "cinderwell.wellheart.deepwell",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-prismwright",
+      "name": "Prismwright",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-skyloom",
+        "cinderwell-prismthread"
+      ],
+      "abilityHandlerId": "cinderwell.prismwright.spectrumcut",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-kindleseer",
+      "name": "Kindleseer",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-kindler"
+      ],
+      "abilityHandlerId": "cinderwell.kindleseer.sparkhost",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-anvilcrown",
+      "name": "Anvilcrown",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-frostkiln",
+        "cinderwell-anvilkin"
+      ],
+      "abilityHandlerId": "cinderwell.anvilcrown.crownfall",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-farhearth",
+      "name": "Farhearth",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-sunvein",
+        "cinderwell-cinderseer"
+      ],
+      "abilityHandlerId": "cinderwell.farhearth.horizonbrand",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-veinlord",
+      "name": "Veinlord",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-hollowcourt",
+        "cinderwell-veinrunner"
+      ],
+      "abilityHandlerId": "cinderwell.veinlord.courtcut",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-bastionwell",
+      "name": "Bastionwell",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-rootchoir",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.bastionwell.grovebastion",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-hexcrown",
+      "name": "Hexcrown",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-hollowcourt",
+        "cinderwell-hexbinder"
+      ],
+      "abilityHandlerId": "cinderwell.hexcrown.verdictnova",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-duelhearth",
+      "name": "Duelhearth",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-kilnborn",
+        "cinderwell-sparrer"
+      ],
+      "abilityHandlerId": "cinderwell.duelhearth.hearthduel",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-hearthsaint",
+      "name": "Hearthsaint",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-nightorchard",
+        "cinderwell-hearthkeeper"
+      ],
+      "abilityHandlerId": "cinderwell.hearthsaint.nightvigil",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-cinderthrone",
+      "name": "Cinderthrone",
+      "cost": 5,
+      "traitIds": [
+        "cinderwell-frostkiln",
+        "cinderwell-sparrer"
+      ],
+      "abilityHandlerId": "cinderwell.cinderthrone.throneclaim",
+      "unlockable": false
+    },
+    {
+      "id": "cinderwell-vesperkiln",
+      "name": "Vesperkiln",
+      "cost": 7,
+      "traitIds": [
+        "cinderwell-firsthearth",
+        "cinderwell-anvilkin"
+      ],
+      "abilityHandlerId": "cinderwell.vesperkiln.firsthearthwalk",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-aurelglass",
+      "name": "Aurelglass",
+      "cost": 7,
+      "traitIds": [
+        "cinderwell-glasscrown",
+        "cinderwell-longshot"
+      ],
+      "abilityHandlerId": "cinderwell.aurelglass.crownvolley",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-umbrabailiff",
+      "name": "Umbrabailiff",
+      "cost": 7,
+      "traitIds": [
+        "cinderwell-hollowregent",
+        "cinderwell-warden"
+      ],
+      "abilityHandlerId": "cinderwell.umbrabailiff.regentedict",
+      "unlockable": true
+    },
+    {
+      "id": "cinderwell-solwell",
+      "name": "Solwell",
+      "cost": 7,
+      "traitIds": [
+        "cinderwell-sunwell-oracle",
+        "cinderwell-cinderseer"
+      ],
+      "abilityHandlerId": "cinderwell.solwell.sunwellomen",
+      "unlockable": true
+    }
+  ],
+  "traits": [
+    {
+      "id": "cinderwell-kilnborn",
+      "name": "Kilnborn",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-tideglass",
+      "name": "Tideglass",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-rootchoir",
+      "name": "Rootchoir",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-skyloom",
+      "name": "Skyloom",
+      "breakpoints": [
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "cinderwell-hollowcourt",
+      "name": "Hollowcourt",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-sunvein",
+      "name": "Sunvein",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-frostkiln",
+      "name": "Frostkiln",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-nightorchard",
+      "name": "Nightorchard",
+      "breakpoints": [
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "cinderwell-warden",
+      "name": "Warden",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-hexbinder",
+      "name": "Hexbinder",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-longshot",
+      "name": "Longshot",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-veinrunner",
+      "name": "Veinrunner",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-anvilkin",
+      "name": "Anvilkin",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-hearthkeeper",
+      "name": "Hearthkeeper",
+      "breakpoints": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "cinderwell-kindler",
+      "name": "Kindler",
+      "breakpoints": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "cinderwell-sparrer",
+      "name": "Sparrer",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "cinderwell-cinderseer",
+      "name": "Cinderseer",
+      "breakpoints": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "cinderwell-wellward",
+      "name": "Wellward",
+      "breakpoints": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "cinderwell-prismthread",
+      "name": "Prismthread",
+      "breakpoints": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "cinderwell-firsthearth",
+      "name": "Firsthearth",
+      "breakpoints": [
+        1
+      ]
+    },
+    {
+      "id": "cinderwell-glasscrown",
+      "name": "Glasscrown",
+      "breakpoints": [
+        1
+      ]
+    },
+    {
+      "id": "cinderwell-hollowregent",
+      "name": "Hollowregent",
+      "breakpoints": [
+        1
+      ]
+    },
+    {
+      "id": "cinderwell-sunwell-oracle",
+      "name": "Sunwell Oracle",
+      "breakpoints": [
+        1
+      ]
+    }
+  ],
+  "items": [],
+  "augments": [],
+  "encounters": [],
+  "balance": {
+    "notes": "Champion combat stats are omitted because the shared champion schema has no stats fields. No reference champion stats were copied. Ability numbers in content handlers are original labelled placeholders, not sourced balance."
+  }
+}
