@@ -77,6 +77,7 @@ import {
   defaultPlayers,
 } from "../player/create-player.js";
 import { createSeededRng, restoreSeededRng, shuffleInPlace, type SeededRng } from "../random/rng.js";
+import { recordResolvedCombat } from "../replay/recorder.js";
 import type { ReplayRecord } from "../replay/types.js";
 import { describeRound, type RoundKind } from "../rounds/schedule.js";
 import {
@@ -1179,6 +1180,7 @@ export class MatchEngine {
     this.session.submittedCombats.set(combatId, result);
     this.session.combatResults.push({ combatId, result });
     this.session.actions.push({ kind: "combat_result", combatId, result });
+    recordResolvedCombat(this, combatId, pending.input, result);
   }
 
   private applyCombatResolution(): void {

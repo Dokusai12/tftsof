@@ -10,6 +10,16 @@ export { parseEngineSave, restoreEngine, serializeEngine } from "./match/seriali
 export { ENGINE_SAVE_VERSION, type EngineSave } from "./match/types.js";
 export type { ReplayRecord } from "./replay/types.js";
 export { createReplayRecord, replayCommands, restoreReplay } from "./replay/replay.js";
+export type {
+  CombatAmountByUnit,
+  CombatInspection,
+  MatchInspection,
+  MatchReplay,
+  RecordedCombat,
+} from "./replay/inspection-types.js";
+export { inspectCombatResult } from "./replay/combat-inspection.js";
+export { getRecordedCombats, inspectMatch, recordMatchReplay } from "./replay/recorder.js";
+export { inspectReplayedCombat, replayMatch, replayRecordedCombat } from "./replay/playback.js";
 export { MATCH_ASSUMPTIONS, ASSUMPTION_STATUS } from "./assumptions.js";
 export { describeRound, type RoundDescriptor, type RoundKind } from "./rounds/schedule.js";
 export type { PendingCombat, CombatResolver } from "./combat/handoff.js";
