@@ -79,6 +79,7 @@ export function advanceProjectiles(context: CombatContext): void {
       target,
       rawDamage: projectile.rawDamage,
       damageType: projectile.damageType,
+      critical: projectile.critical,
     });
     context.events.push({
       type: "projectile_hit",

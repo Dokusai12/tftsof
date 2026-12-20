@@ -1,7 +1,13 @@
 import type { UnitInstanceId } from "@cinderwell/protocol";
 
 import type { CombatContext } from "../simulation/context.js";
-import type { CombatRuntimeUnit, StatusKind } from "../simulation/state.js";
+import { scaleCrowdControlDuration } from "../simulation/overtime.js";
+import {
+  isCrowdControlImmune,
+  type CombatRuntimeUnit,
+  type CombatStatus,
+  type StatusKind,
+} from "../simulation/state.js";
 
 export interface ApplyStatusRequest {
   readonly sourceId: UnitInstanceId;
@@ -11,9 +17,24 @@ export interface ApplyStatusRequest {
 }
 
 export function applyStatus(context: CombatContext, request: ApplyStatusRequest): void {
-  const durationTicks = Math.trunc(request.durationTicks);
+  let durationTicks = Math.trunc(request.durationTicks);
   if (!request.target.alive || durationTicks <= 0) {
     return;
+  }
+
+  if (request.kind === "stun") {
+    if (isCrowdControlImmune(request.target, context.tick)) {
+      context.events.push({
+        type: "status_blocked",
+        tick: context.tick,
+        sourceId: request.sourceId,
+        targetId: request.target.instanceId,
+        status: request.kind,
+        reason: "crowd_control_immune",
+      });
+      return;
+    }
+    durationTicks = scaleCrowdControlDuration(context, durationTicks);
   }
 
   const untilTick = context.tick + durationTicks;
@@ -41,7 +62,7 @@ export function applyStatus(context: CombatContext, request: ApplyStatusRequest)
 
 export function expireStatuses(context: CombatContext): void {
   for (const unit of context.units) {
-    const remaining = [];
+    const remaining: CombatStatus[] = [];
     for (const status of unit.statuses) {
       if (context.tick < status.untilTick && unit.alive) {
         remaining.push(status);

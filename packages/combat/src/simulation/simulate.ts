@@ -1,6 +1,8 @@
 import { tryCastAbility } from "../abilities/cast.js";
 import { grantMana } from "../abilities/mana.js";
+import { rollCriticalStrike } from "../damage/crit.js";
 import { dealDamage } from "../damage/deal-damage.js";
+import { tickDots } from "../effects/dot.js";
 import { expireShields } from "../effects/shield.js";
 import { expireStatuses } from "../effects/status.js";
 import { applyMove, chooseMoveStep, inAttackRange } from "../movement/step.js";
@@ -20,6 +22,7 @@ import {
 } from "./contracts.js";
 import type { CombatEvent } from "./events.js";
 import { hashCombatState } from "./hash.js";
+import { attackIntervalFor, updateOvertime } from "./overtime.js";
 import {
   combatSimulationConfigSchema,
   type CombatSimulationConfig,
@@ -74,6 +77,7 @@ function hashFinalState(
     seed,
     tick,
     winner,
+    overtimeStacks: context.overtimeStacks,
     units: [...context.units]
       .sort((left, right) => compareUnitIds(left.instanceId, right.instanceId))
       .map((unit) => ({
@@ -86,6 +90,13 @@ function hashFinalState(
         hex: unit.hex,
         targetId: unit.targetId,
         manaLockUntilTick: unit.manaLockUntilTick,
+        windup: unit.windup,
+        dots: unit.dots.map((dot) => ({
+          sourceId: dot.sourceId,
+          nextTick: dot.nextTick,
+          untilTick: dot.untilTick,
+          damagePerTick: dot.damagePerTick,
+        })),
         statuses: unit.statuses.map((status) => ({
           kind: status.kind,
           untilTick: status.untilTick,
@@ -108,6 +119,7 @@ function hashFinalState(
         hex: projectile.hex,
         rawDamage: projectile.rawDamage,
         damageType: projectile.damageType,
+        critical: projectile.critical,
       })),
   };
   return hashCombatState(snapshot);
@@ -130,10 +142,12 @@ function determineWinner(
   return null;
 }
 
-function performBasicAttack(
+function resolveAttackHit(
   context: CombatContext,
   unit: CombatRuntimeUnit,
   target: CombatRuntimeUnit,
+  rawDamage: number,
+  critical: boolean,
 ): void {
   context.events.push({
     type: "basic_attack",
@@ -141,30 +155,131 @@ function performBasicAttack(
     attackerId: unit.instanceId,
     targetId: target.instanceId,
   });
+  if (critical) {
+    context.events.push({
+      type: "critical_hit",
+      tick: context.tick,
+      sourceId: unit.instanceId,
+      targetId: target.instanceId,
+      rawDamage,
+    });
+  }
 
   if (usesProjectileAttack(unit)) {
     createProjectile(context, {
       source: unit,
       target,
-      rawDamage: unit.attackDamage,
+      rawDamage,
       damageType: "physical",
       origin: "basic_attack",
+      critical,
     });
   } else {
     dealDamage(context, {
       sourceId: unit.instanceId,
       target,
-      rawDamage: unit.attackDamage,
+      rawDamage,
       damageType: "physical",
+      critical,
     });
   }
 
   grantMana(context, unit, unit.manaPerAttack, "attack");
-  unit.nextAttackTick = context.tick + unit.attackIntervalTicks;
+  unit.nextAttackTick = context.tick + attackIntervalFor(context, unit.attackIntervalTicks);
+}
+
+function startOrPerformAttack(
+  context: CombatContext,
+  unit: CombatRuntimeUnit,
+  target: CombatRuntimeUnit,
+): void {
+  const crit = rollCriticalStrike(context, unit, unit.attackDamage);
+  if (unit.windupTicks <= 0) {
+    resolveAttackHit(context, unit, target, crit.rawDamage, crit.critical);
+    return;
+  }
+
+  unit.windup = {
+    targetId: target.instanceId,
+    remainingTicks: unit.windupTicks,
+    rawDamage: crit.rawDamage,
+    damageType: "physical",
+    critical: crit.critical,
+  };
+  unit.nextAttackTick = context.tick + attackIntervalFor(context, unit.attackIntervalTicks);
+  context.events.push({
+    type: "attack_windup_started",
+    tick: context.tick,
+    attackerId: unit.instanceId,
+    targetId: target.instanceId,
+    windupTicks: unit.windupTicks,
+  });
+}
+
+function progressWindup(context: CombatContext, unit: CombatRuntimeUnit): boolean {
+  const windup = unit.windup;
+  if (windup === null) {
+    return false;
+  }
+  if (isStunned(unit, context.tick)) {
+    context.events.push({
+      type: "attack_windup_cancelled",
+      tick: context.tick,
+      attackerId: unit.instanceId,
+      targetId: windup.targetId,
+      reason: "stunned",
+    });
+    unit.windup = null;
+    return true;
+  }
+
+  const target = context.units.find((candidate) => candidate.instanceId === windup.targetId);
+  if (target === undefined || !target.alive) {
+    context.events.push({
+      type: "attack_windup_cancelled",
+      tick: context.tick,
+      attackerId: unit.instanceId,
+      targetId: windup.targetId,
+      reason: "target_unavailable",
+    });
+    unit.windup = null;
+    return true;
+  }
+  if (!inAttackRange(unit, target)) {
+    context.events.push({
+      type: "attack_windup_cancelled",
+      tick: context.tick,
+      attackerId: unit.instanceId,
+      targetId: windup.targetId,
+      reason: "out_of_range",
+    });
+    unit.windup = null;
+    return true;
+  }
+
+  windup.remainingTicks -= 1;
+  if (windup.remainingTicks > 0) {
+    return true;
+  }
+
+  unit.windup = null;
+  resolveAttackHit(context, unit, target, windup.rawDamage, windup.critical);
+  return true;
 }
 
 function actUnit(context: CombatContext, unit: CombatRuntimeUnit): void {
   if (!unit.alive) {
+    return;
+  }
+  if (progressWindup(context, unit)) {
+    if (isStunned(unit, context.tick) && unit.windup === null) {
+      context.events.push({
+        type: "action_prevented",
+        tick: context.tick,
+        unitId: unit.instanceId,
+        reason: "stun",
+      });
+    }
     return;
   }
   if (isStunned(unit, context.tick)) {
@@ -177,7 +292,7 @@ function actUnit(context: CombatContext, unit: CombatRuntimeUnit): void {
     return;
   }
 
-  const target = acquireTarget(unit, context.units);
+  const target = acquireTarget(unit, context.units, context.tick);
   if (target === null) {
     unit.targetId = null;
     return;
@@ -201,7 +316,7 @@ function actUnit(context: CombatContext, unit: CombatRuntimeUnit): void {
     if (context.tick < unit.nextAttackTick) {
       return;
     }
-    performBasicAttack(context, unit, target);
+    startOrPerformAttack(context, unit, target);
     return;
   }
 
@@ -269,6 +384,7 @@ export function simulateCombat(
     nextSummonSeq: 0,
     nextEffectSeq: 0,
     recursionDepth: 0,
+    overtimeStacks: 0,
   };
 
   events.push({
@@ -288,6 +404,8 @@ export function simulateCombat(
 
     expireStatuses(context);
     expireShields(context);
+    updateOvertime(context);
+    tickDots(context);
     advanceProjectiles(context);
 
     winner = determineWinner(units);

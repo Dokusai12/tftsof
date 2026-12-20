@@ -1,6 +1,7 @@
 import type { UnitInstanceId } from "@cinderwell/protocol";
 
 import type { CombatContext } from "../simulation/context.js";
+import { scaleReceivedSupport } from "../simulation/overtime.js";
 import { shieldTotal, type CombatRuntimeUnit } from "../simulation/state.js";
 
 export interface ShieldRequest {
@@ -16,7 +17,10 @@ export interface AbsorbResult {
 }
 
 export function applyShield(context: CombatContext, request: ShieldRequest): number {
-  const amount = Math.max(0, Math.trunc(request.amount));
+  const amount = scaleReceivedSupport(
+    context,
+    Math.max(0, Math.trunc(request.amount)),
+  );
   if (!request.target.alive || amount === 0) {
     return 0;
   }
