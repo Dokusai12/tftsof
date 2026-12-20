@@ -331,6 +331,7 @@ export function buildArenaState(
   if (playback !== null) {
     const units: ArenaUnitView[] = playback.units.map((unit) => ({
       instanceId: unit.instanceId,
+      championId: unit.championId,
       hex: unit.hex,
       side: unit.side,
       label: unit.name,
@@ -357,6 +358,7 @@ export function buildArenaState(
     }
     units.push({
       instanceId: unit.instanceId,
+      championId: unit.championId,
       hex: unit.hex,
       side: "ally",
       label: championName(unit.championId),
@@ -372,6 +374,7 @@ export function buildArenaState(
       }
       units.push({
         instanceId: unit.instanceId,
+        championId: unit.championId,
         hex: benchHex(unit.benchSlot),
         side: "bench",
         label: championName(unit.championId),

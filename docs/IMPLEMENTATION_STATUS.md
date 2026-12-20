@@ -16,10 +16,11 @@ Playable: local single-player shop, board, and simulated combat only. Not the fi
 - Combat ability simulator, with original handlers called only where combat can apply every emitted effect
 - Generated audio cues for shop and combat events
 - Match-ending stage player damage
+- Live planning and combat board uses the original stylized kiln-well arena and champion silhouette figures
 
 ## Stubs and unfinished
 
-- Rendering uses labelled placeholder hex tiles and unit markers
+- Champion figures are labelled in-development silhouette proxies, not finished production art
 - Internal slice fixture remains the fallback if the roster pack fails to load
 - Roster handlers whose effects combat cannot apply
 - Items, augments, shared draft, opening-encounter choices, unlocks, PvE, loot

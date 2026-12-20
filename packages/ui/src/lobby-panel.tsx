@@ -14,12 +14,16 @@ export function LobbyPanel(props: {
         opponents use packages/ai strategic command play. This is not the finished game.
       </p>
       <p className="disclaimer">
-        Board markers, lighting, and champion tokens are unfinished placeholder art, not production
-        visuals. The live match loads the original Cinderwell roster pack when that pack validates.
+        The live match arena uses original stylized Cinderwell presentation. Hex tiles, lighting, and
+        champion silhouettes are in-development proxies, not finished production art. The live match
+        loads the original Cinderwell roster pack when that pack validates.
       </p>
       <button type="button" className="primary" data-testid="start-match" onClick={props.onStart}>
         Start local match
       </button>
+      <p>
+        <a href="/arena.html">Open the arena presentation demo</a>
+      </p>
       <dl>
         <div>
           <dt>WebGL2</dt>

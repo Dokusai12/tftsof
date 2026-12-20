@@ -2,13 +2,11 @@ import { useEffect, useMemo } from "react";
 import { ARENA_ART_DISCLAIMER, detectWebGl2 } from "@cinderwell/rendering";
 import {
   BenchBar,
-  HexBoard,
   LobbyPanel,
   MatchHud,
   ShopBar,
   StandingsPanel,
 } from "@cinderwell/ui";
-import type { HexCellModel } from "@cinderwell/ui";
 
 import { ArenaCanvas } from "./arena-canvas.js";
 import { HUMAN_PLAYER_ID } from "./local-match/host.js";
@@ -19,9 +17,7 @@ import {
   buildShop,
   buildStandings,
   useMatchStore,
-  viewedPlayer,
 } from "./match-store.js";
-import { championName } from "./local-match/catalog.js";
 
 const webgl = detectWebGl2();
 
@@ -73,33 +69,6 @@ export function App() {
   }
 
   const hud = buildHud(match, lastError, combatSummary, inspectingId, fighting);
-  const viewed = viewedPlayer(match, inspectingId);
-  const hexCells: HexCellModel[] = [];
-  if (playback !== null) {
-    for (let r = 0; r < 8; r += 1) {
-      for (let q = 0; q < 7; q += 1) {
-        const occupant = playback.units.find((unit) => unit.alive && unit.hex.q === q && unit.hex.r === r);
-        hexCells.push({
-          q,
-          r,
-          occupantName: occupant === undefined ? null : occupant.name,
-          selected: false,
-        });
-      }
-    }
-  } else {
-    for (let r = 0; r < 4; r += 1) {
-      for (let q = 0; q < 7; q += 1) {
-        const occupant = viewed.board.find((unit) => unit.hex !== null && unit.hex.q === q && unit.hex.r === r);
-        hexCells.push({
-          q,
-          r,
-          occupantName: occupant === undefined ? null : championName(occupant.championId),
-          selected: occupant?.instanceId === selectedUnitId,
-        });
-      }
-    }
-  }
 
   return (
     <div className="match-shell">
@@ -118,13 +87,8 @@ export function App() {
               onUnit={useMatchStore.getState().selectUnit}
             />
           ) : (
-            <p>WebGL2 is required for the placeholder hex board.</p>
+            <p>WebGL2 is required for the arena presentation.</p>
           )}
-          <HexBoard
-            cells={hexCells}
-            disabled={fighting || inspectingId !== HUMAN_PLAYER_ID}
-            onHex={useMatchStore.getState().clickHex}
-          />
           <BenchBar
             slots={buildBench(match, selectedUnitId)}
             disabled={fighting || inspectingId !== HUMAN_PLAYER_ID}

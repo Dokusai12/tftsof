@@ -1,7 +1,7 @@
 # Known issues
 
 - The Wave 1 local client can start a match, shop, deploy, and play back simulated combat. It is not the finished game.
-- Placeholder hex art and unit markers are unfinished and labelled as such.
+- The live match arena uses original stylized kiln-well presentation, readable hex tiles, lighting, a bench rail, and champion silhouette proxies. These are labelled unfinished and are not production art. Unique finished sculpts, combat VFX, and animation sets remain outstanding.
 - Seven opponents use packages/ai strategic command play. This is not the finished full-game AI.
 - CombatUnitSnapshot still has no ability handler, and CombatInput still has no content pack. The match engine looks up each champion's handler from the loaded roster catalogue and passes callable handlers through combat config. Combat calls a roster handler only when every emitted effect is a combat-applicable kind (damage, heal, shield, stun, summon, dash, knockback, untargetable). Handlers that emit root, taunt, pull, mark, delayed damage, and similar effects are not called.
 - Champion combat stats in the live roster match are labelled cost-based placeholders. They are not sourced balance.
