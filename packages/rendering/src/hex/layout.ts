@@ -35,8 +35,7 @@ export function combatBoardHexes(columns: number, rows: number): AxialCoord[] {
 
 /** Bench sits on a dedicated rail in front of the player's deployment rows. */
 export function benchHex(slot: number): AxialCoord {
-  // Player camera looks toward +z, so screen-left is higher world x / higher q.
-  return { q: 7 - slot, r: -2 };
+  return { q: slot - 1, r: -2 };
 }
 
 export function hexKey(hex: AxialCoord): string {
