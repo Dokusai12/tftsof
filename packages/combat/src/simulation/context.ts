@@ -5,7 +5,7 @@ import type { CombatProjectile } from "../projectiles/types.js";
 import type { CombatEvent } from "./events.js";
 import type { CombatSimulationConfig } from "./profiles.js";
 import type { CombatSeededRng } from "./rng.js";
-import type { CombatRuntimeUnit } from "./state.js";
+import type { CombatRuntimeUnit, PendingResurrection } from "./state.js";
 
 export interface CombatContext {
   tick: number;
@@ -21,6 +21,7 @@ export interface CombatContext {
   nextEffectSeq: number;
   recursionDepth: number;
   overtimeStacks: number;
+  pendingResurrections: PendingResurrection[];
 }
 
 export function recordDamage(

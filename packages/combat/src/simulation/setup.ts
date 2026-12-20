@@ -109,6 +109,11 @@ function spawnUnit(
     statuses: [],
     dots: [],
     windup: null,
+    resurrectCharges: ability.resurrectCharges,
+    resurrectDelayTicks: ability.resurrectDelayTicks,
+    resurrectHealthPercent: ability.resurrectHealthPercent,
+    onDeathHandlerId: ability.onDeathHandlerId,
+    onKillHandlerId: ability.onKillHandlerId,
     summoned: false,
   };
 

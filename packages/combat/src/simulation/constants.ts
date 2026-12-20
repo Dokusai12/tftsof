@@ -277,6 +277,37 @@ export const ABILITY_RECURSION_LIMIT = {
 
 export const NONE_ABILITY_HANDLER_ID = "none" as const;
 
+export const CHAIN_DEFAULTS = {
+  falloffPercent: {
+    value: 100,
+    status: "assumption" as const,
+    source: "No opened source stated chain bounce falloff",
+    notes: "Placeholder: each bounce keeps 100% of the previous hop damage unless the ability sets falloffPercent.",
+  },
+} as const;
+
+export const RESURRECTION_DEFAULTS = {
+  delayTicks: {
+    value: 1,
+    status: "assumption" as const,
+    source: "No opened source stated resurrection delay",
+    notes: "Placeholder delay before a charged self-resurrection returns a unit to the fight.",
+  },
+  healthPercent: {
+    value: 50,
+    status: "assumption" as const,
+    source: "No opened source stated resurrection health",
+    notes: "Placeholder restore amount as a percent of max health.",
+  },
+} as const;
+
+export const TRIGGER_ORDER = {
+  status: "assumption" as const,
+  source: "docs/mechanics.md — death and kill trigger order is not documented",
+  notes:
+    "On death: queue resurrection if charges remain, run the dying unit's death handler, then the killer's kill handler. Trigger handlers are combat-only config ids.",
+};
+
 /**
  * Critical strikes. Official Set 19 crit chance and multiplier were not opened.
  * Default chance 0 keeps unconfigured fights free of crit rolls.

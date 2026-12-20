@@ -158,6 +158,27 @@ export interface SummonUnitEffect {
   readonly count?: number | undefined;
 }
 
+export interface ChainEffect {
+  readonly kind: "chain";
+  readonly damageType: AbilityDamageType;
+  readonly amount: number;
+  readonly amountFrom: AmountSource;
+  readonly bounces: number;
+  readonly range: number;
+  readonly falloffPercent?: number | undefined;
+}
+
+export interface ExecuteEffect {
+  readonly kind: "execute";
+  readonly healthPercent: number;
+  readonly target: TargetSpec;
+}
+
+export interface ResurrectEffect {
+  readonly kind: "resurrect";
+  readonly healthPercent: number;
+}
+
 export type AbilityEffect =
   | DealDamageEffect
   | HealEffect
@@ -168,7 +189,10 @@ export type AbilityEffect =
   | KnockbackEffect
   | TeleportEffect
   | CreateProjectileEffect
-  | SummonUnitEffect;
+  | SummonUnitEffect
+  | ChainEffect
+  | ExecuteEffect
+  | ResurrectEffect;
 
 const amountFields = {
   amount: z.number().int().nonnegative(),
@@ -241,6 +265,23 @@ export const abilityEffectSchema: z.ZodType<AbilityEffect> = z.discriminatedUnio
     kind: z.literal("summon"),
     championId: z.string().min(1).optional(),
     count: z.number().int().positive().optional(),
+  }),
+  z.strictObject({
+    kind: z.literal("chain"),
+    damageType: z.enum(DAMAGE_TYPES),
+    ...amountFields,
+    bounces: z.number().int().nonnegative(),
+    range: z.number().int().positive(),
+    falloffPercent: z.number().int().nonnegative().optional(),
+  }),
+  z.strictObject({
+    kind: z.literal("execute"),
+    healthPercent: z.number().int().min(0).max(100),
+    target: targetSpecSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("resurrect"),
+    healthPercent: z.number().int().min(1).max(100),
   }),
 ]);
 
