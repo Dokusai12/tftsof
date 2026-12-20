@@ -28,4 +28,4 @@ Player damage still uses the combat package's labelled survivor-count placeholde
 
 ## Still not playable
 
-No 3D client, match UI, AI opponents, items, augments, shared draft, opening-encounter choices, abilities, or multiplayer host. Empty PvE and later systems remain incomplete. Do not treat this slice as a playable game.
+No 3D client, match UI, AI opponents, items, augments, abilities, or multiplayer host. Opening encounters, PvE boards, loot, unlocks, and shared drafts now run in the engine, but the live match screen is not wired to those phases. Do not treat this slice as a playable game.

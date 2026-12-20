@@ -11,8 +11,13 @@ import type { CombatResult } from "@cinderwell/combat";
 import type { PendingCombat } from "../combat/handoff.js";
 import type { CreatePlayerRequest } from "../player/create-player.js";
 import type { RoundKind } from "../rounds/schedule.js";
+import type {
+  OpeningEncounterSession,
+  PlayerProgressionState,
+  SharedDraftSession,
+} from "../progression/types.js";
 
-export const ENGINE_SAVE_VERSION = 2 as const;
+export const ENGINE_SAVE_VERSION = 3 as const;
 
 export interface CreateMatchRequest {
   readonly seed: string;
@@ -32,6 +37,7 @@ export type EngineAction =
   | { readonly kind: "start_from_lobby" }
   | { readonly kind: "end_planning" }
   | { readonly kind: "skip_opening_encounter" }
+  | { readonly kind: "skip_shared_draft" }
   | { readonly kind: "grant_unit"; readonly playerId: string; readonly championId: string; readonly starLevel: number }
   | {
       readonly kind: "combat_result";
@@ -57,6 +63,10 @@ export interface EngineSessionState {
   readonly shopRollCounter: number;
   readonly champions: readonly ChampionDefinition[];
   readonly combatStatsByChampionId: Readonly<Record<string, ChampionCombatStats>>;
+  readonly progressionByPlayer: Readonly<Record<string, PlayerProgressionState>>;
+  readonly openingEncounter: OpeningEncounterSession | null;
+  readonly sharedDraft: SharedDraftSession | null;
+  readonly pveEncounterId: string | null;
 }
 
 export interface SubmittedCombatRecord {

@@ -32,5 +32,13 @@ Repository `docs/MECHANICS.md` still says numerical rules are unfrozen. Project 
 | Max rounds | 80, then remaining players ranked by health | Safety cap so matches terminate; not a reference rule |
 | Planning / combat timers | None; host advances planning and submits combat results | Per-round timers were not found |
 | Shop refresh / buy / reroll | Empty offers stay empty; `refresh_shop` and unaffordable buys reject | Economy shop rolling is a separate package |
+| Unlock thresholds | Original Cinderwell quest numbers in `packages/content/src/progression/unlocks.ts` | Not Set 19 champion unlocks |
+| Set-quest thresholds | Hearth Temper, Tide Chart, Choir Verse, Vault Ledger, Glassroad | Original labelled assumptions |
+| Opening encounters | Eight original encounters with labelled rewards | Reference catalogue count of 25 was not copied |
+| PvE enemies and spawns | Ashmote, Kilnbit, Claycoil, Cinderfang, Glasswing, Hearthcolossus | Original types; stats are assumptions |
+| PvE loot | Stage gold and optional champion grants | Community component odds were not copied; item loot is out of this pass |
+| Shared draft offers | 9 offers for 8 players | Assumption |
+| Shared draft order | Lowest health, then player id, released in pairs | Unverified community description |
+| Roster combat stats | Cost-based placeholders in content progression stats | Shared champion schema has no stats; not sourced balance |
 
 Combat winners and player damage are **not** invented by this engine. The engine builds `CombatInput` snapshots and waits for a host or combat simulator to submit `CombatResult`. Tests submit host fixtures for that handoff. Those fixtures are not combat simulation.

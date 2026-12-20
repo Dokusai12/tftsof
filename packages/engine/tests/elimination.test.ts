@@ -7,6 +7,7 @@ describe("elimination and placement", () => {
   it("applies simulated combat damage to player health", () => {
     const engine = createTestEngine();
     engine.startFromLobby();
+    engine.skipOpeningEncounter();
     const playerId = asPlayerId("p1");
     const unit = engine.grantUnit(playerId, SLICE_CHAMPION_A);
     const moved = engine.applyCommand({

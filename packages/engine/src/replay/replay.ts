@@ -31,6 +31,9 @@ export function applyReplayAction(engine: MatchEngine, action: EngineAction): vo
     case "skip_opening_encounter":
       engine.skipOpeningEncounter();
       return;
+    case "skip_shared_draft":
+      engine.skipSharedDraft();
+      return;
     case "grant_unit":
       engine.grantUnit(asPlayerId(action.playerId), action.championId, action.starLevel);
       return;

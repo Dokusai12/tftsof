@@ -12,6 +12,13 @@ export type { ReplayRecord } from "./replay/types.js";
 export { createReplayRecord, replayCommands, restoreReplay } from "./replay/replay.js";
 export { MATCH_ASSUMPTIONS, ASSUMPTION_STATUS } from "./assumptions.js";
 export { describeRound, type RoundDescriptor, type RoundKind } from "./rounds/schedule.js";
+export type {
+  OpeningEncounterSession,
+  PlayerProgressionState,
+  ProgressionSnapshot,
+  SharedDraftOffer,
+  SharedDraftSession,
+} from "./progression/types.js";
 export type { PendingCombat, CombatResolver } from "./combat/handoff.js";
 export { hashCanonical } from "./hash.js";
 export {

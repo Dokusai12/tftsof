@@ -8,6 +8,7 @@ describe("serialization, save/restore, and replay", () => {
   it("roundtrips a mid-match save without changing the state hash", () => {
     const engine = createTestEngine({ seed: "save-seed", matchId: "match-save" });
     engine.startFromLobby();
+    engine.skipOpeningEncounter();
     driveUntil(engine, (current) => current.getState().clock.roundIndex >= 2);
     const serialized = serializeEngine(engine);
     const restored = restoreEngine(serialized);

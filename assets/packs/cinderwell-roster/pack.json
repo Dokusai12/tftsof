@@ -1247,8 +1247,274 @@
   ],
   "items": [],
   "augments": [],
-  "encounters": [],
+  "encounters": [
+    {
+      "id": "cinderwell-opening-kiln-gift",
+      "name": "Kiln Gift",
+      "kind": "opening"
+    },
+    {
+      "id": "cinderwell-opening-harbor-tithe",
+      "name": "Harbor Tithe",
+      "kind": "opening"
+    },
+    {
+      "id": "cinderwell-opening-grove-pact",
+      "name": "Grove Pact",
+      "kind": "opening"
+    },
+    {
+      "id": "cinderwell-opening-sky-writ",
+      "name": "Sky Writ",
+      "kind": "opening"
+    },
+    {
+      "id": "cinderwell-opening-court-favor",
+      "name": "Court Favor",
+      "kind": "opening"
+    },
+    {
+      "id": "cinderwell-opening-dune-cache",
+      "name": "Dune Cache",
+      "kind": "opening"
+    },
+    {
+      "id": "cinderwell-opening-rime-ledger",
+      "name": "Rime Ledger",
+      "kind": "opening"
+    },
+    {
+      "id": "cinderwell-opening-orchard-tithe",
+      "name": "Orchard Tithe",
+      "kind": "opening"
+    },
+    {
+      "id": "cinderwell-pve-1-2",
+      "name": "Ashmote Drift",
+      "kind": "pve"
+    },
+    {
+      "id": "cinderwell-pve-1-3",
+      "name": "Ashmote Line",
+      "kind": "pve"
+    },
+    {
+      "id": "cinderwell-pve-1-4",
+      "name": "Kilnbit Watch",
+      "kind": "pve"
+    },
+    {
+      "id": "cinderwell-pve-claycoil",
+      "name": "Claycoil Nest",
+      "kind": "pve"
+    },
+    {
+      "id": "cinderwell-pve-cinderfang",
+      "name": "Cinderfang Pack",
+      "kind": "pve"
+    },
+    {
+      "id": "cinderwell-pve-glasswing",
+      "name": "Glasswing Roost",
+      "kind": "pve"
+    },
+    {
+      "id": "cinderwell-pve-hearthcolossus",
+      "name": "Hearthcolossus Stand",
+      "kind": "pve"
+    },
+    {
+      "id": "cinderwell-loot-pve",
+      "name": "Cinderwell PvE loot",
+      "kind": "loot"
+    },
+    {
+      "id": "cinderwell-unlock-tidehook",
+      "name": "Harbor Chain",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-veilscrivener",
+      "name": "Ink Ledger",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-reefbinder",
+      "name": "Salt Knot",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-loommarshal",
+      "name": "Tower Cadence",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-heatmirage",
+      "name": "Dune Chorus",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-moonlace",
+      "name": "Orchard Stitch",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-vaultkiln",
+      "name": "Door Census",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-harborcrown",
+      "name": "Tide Toll",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-groveheart",
+      "name": "Grove Census",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-stormpage",
+      "name": "Sky Folio",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-maskrunner",
+      "name": "Court Debt",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-frostmarshal",
+      "name": "Rime Muster",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-nightregent",
+      "name": "Orchard Rank",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-prismkiln",
+      "name": "Split Temper",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-skywell",
+      "name": "Updraft Well",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-sunwarden",
+      "name": "Noon Reserve",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-kilnsovereign",
+      "name": "Hearth Muster",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-tideoracle",
+      "name": "Undertow Interest",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-rootmother",
+      "name": "Choirbloom Pact",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-skyarchitect",
+      "name": "Lattice Rank",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-hollowduke",
+      "name": "Court Roll",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-sunmarshal",
+      "name": "Zenith Rank",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-frostqueen",
+      "name": "Winter Line",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-nightmatron",
+      "name": "Orchard Watch",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-anvilcrown",
+      "name": "Crown Census",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-veinlord",
+      "name": "Court Toll",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-hexcrown",
+      "name": "Verdict Rank",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-hearthsaint",
+      "name": "Night Vigil Roll",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-vesperkiln",
+      "name": "Firsthearth Walk",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-aurelglass",
+      "name": "Glassroad Volley",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-umbrabailiff",
+      "name": "Regent Roll",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-unlock-solwell",
+      "name": "Sunwell Census",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-quest-hearth-temper",
+      "name": "Hearth Temper",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-quest-tide-chart",
+      "name": "Tide Chart",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-quest-choir-verse",
+      "name": "Choir Verse",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-quest-vault-ledger",
+      "name": "Vault Ledger",
+      "kind": "quest"
+    },
+    {
+      "id": "cinderwell-quest-glassroad",
+      "name": "Glassroad",
+      "kind": "quest"
+    }
+  ],
   "balance": {
-    "notes": "Champion combat stats are omitted because the shared champion schema has no stats fields. No reference champion stats were copied. Ability numbers in content handlers are original labelled placeholders, not sourced balance."
+    "notes": "Champion combat stats are omitted because the shared champion schema has no stats fields. No reference champion stats were copied. Ability numbers in content handlers are original labelled placeholders, not sourced balance. Unlock, quest, PvE, loot, and draft numbers live in the progression catalogue and are labelled assumptions."
   }
 }

@@ -17,7 +17,7 @@ describe("command validation", () => {
       const ack = engine.applyCommand(readyCommand(engine, `p${index}`, 0, `ready-${index}`));
       expect(ack.accepted).toBe(true);
     }
-    expect(engine.getState().phase).toBe("planning");
+    expect(engine.getState().phase).toBe("opening_encounter");
   });
 
   it("rejects invalid, duplicate, and out-of-phase commands without corrupting match state", () => {
@@ -56,6 +56,7 @@ describe("command validation", () => {
   it("moves and swaps units during planning and rejects illegal destinations", () => {
     const engine = createTestEngine();
     engine.startFromLobby();
+    engine.skipOpeningEncounter();
     const playerId = asPlayerId("p1");
     const first = engine.grantUnit(playerId, SLICE_CHAMPION_A);
     const second = engine.grantUnit(playerId, SLICE_CHAMPION_B);
@@ -101,6 +102,7 @@ describe("command validation", () => {
   it("rerolls the shop through the economy package and spends labelled gold", () => {
     const engine = createTestEngine();
     engine.startFromLobby();
+    engine.skipOpeningEncounter();
     const before = engine.getState().players[0];
     expect(before?.shop.offers.some((offer) => offer.championId !== null)).toBe(true);
     const gold = before?.gold ?? 0;
