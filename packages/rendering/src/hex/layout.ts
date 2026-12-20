@@ -1,6 +1,10 @@
 import type { AxialCoord } from "@cinderwell/protocol";
 
-/** Pointy-top axial layout. Graphical positions follow engine q/r coordinates. */
+/**
+ * Pointy-top axial layout. Graphical positions follow engine q/r coordinates.
+ * X is mirrored so that, from the player's camera looking toward +Z, increasing q
+ * reads left-to-right and bench slot 0 sits on the left.
+ */
 export const HEX_SIZE = 1;
 
 export interface WorldPoint {
@@ -10,7 +14,7 @@ export interface WorldPoint {
 
 export function axialToWorld(hex: AxialCoord, size = HEX_SIZE): WorldPoint {
   return {
-    x: size * Math.sqrt(3) * (hex.q + hex.r / 2),
+    x: -size * Math.sqrt(3) * (hex.q + hex.r / 2),
     z: size * 1.5 * hex.r,
   };
 }

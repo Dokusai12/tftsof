@@ -32,7 +32,7 @@
       "path": "packages/rendering/src/characters/silhouette-catalog.ts",
       "license": "original-work-in-progress",
       "source": "authored-in-repo",
-      "notes": "Procedural original champion silhouettes. In-development proxies, not finished character models."
+      "notes": "Procedural original champion silhouettes keyed by champion id. Distinct unfinished bodies, heads, and held shapes, not finished character models. The unmapped kiln token remains an unfinished proxy."
     }
   ]
 }

@@ -73,18 +73,68 @@ export function createCombatPresentationSnapshot(): ArenaViewState {
   };
 }
 
-export function createLineupPresentationSnapshot(): ArenaViewState {
-  const featured = [
+const COST_BAND_LINEUPS: Record<1 | 2 | 3 | 4 | 5 | 7, readonly string[]> = {
+  1: [
     "cinderwell-wicklet",
     "cinderwell-brasslet",
     "cinderwell-glasskip",
     "cinderwell-sapweaver",
     "cinderwell-nightseed",
+    "cinderwell-sunmote",
+    "cinderwell-frostnib",
+  ],
+  2: [
+    "cinderwell-kilnrunner",
+    "cinderwell-tidehook",
+    "cinderwell-skyreel",
+    "cinderwell-brasschoir",
+    "cinderwell-duskpod",
+    "cinderwell-rimeward",
+    "cinderwell-orchardknife",
+  ],
+  3: [
+    "cinderwell-forgecantor",
+    "cinderwell-grovewarden",
+    "cinderwell-loommarshal",
+    "cinderwell-dunelens",
+    "cinderwell-tidefoil",
+    "cinderwell-anvilwake",
+    "cinderwell-moonlace",
+  ],
+  4: [
+    "cinderwell-firstspark",
+    "cinderwell-vaultkiln",
+    "cinderwell-harborcrown",
+    "cinderwell-sundialist",
+    "cinderwell-bloomknife",
+    "cinderwell-groveheart",
+    "cinderwell-deepglass",
+  ],
+  5: [
+    "cinderwell-kilnsovereign",
+    "cinderwell-rootmother",
+    "cinderwell-frostqueen",
+    "cinderwell-veinlord",
+    "cinderwell-cinderthrone",
+    "cinderwell-sunmarshal",
+    "cinderwell-nightmatron",
+  ],
+  7: [
     "cinderwell-vesperkiln",
     "cinderwell-aurelglass",
-  ];
+    "cinderwell-umbrabailiff",
+    "cinderwell-solwell",
+  ],
+};
+
+export function createLineupPresentationSnapshot(): ArenaViewState {
+  return createCostBandLineupSnapshot(1);
+}
+
+export function createCostBandLineupSnapshot(cost: 1 | 2 | 3 | 4 | 5 | 7): ArenaViewState {
+  const featured = COST_BAND_LINEUPS[cost];
   const units = featured.map((championId, index) =>
-    unit(`line-${championId}`, championId, { q: index, r: 2 }, "ally"),
+    unit(`line-${championId}`, championId, { q: index + (cost === 7 ? 1 : 0), r: 2 }, "ally"),
   );
   return {
     mode: "planning",
@@ -94,6 +144,7 @@ export function createLineupPresentationSnapshot(): ArenaViewState {
     benchSlots: 9,
     units,
     selectedHex: null,
+    cameraPreset: "lineup",
   };
 }
 

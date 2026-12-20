@@ -1,5 +1,6 @@
 import type { AxialCoord } from "@cinderwell/protocol";
 import {
+  CanvasTexture,
   CircleGeometry,
   Group,
   Mesh,
@@ -7,6 +8,8 @@ import {
   PlaneGeometry,
   Raycaster,
   Scene,
+  Sprite,
+  SpriteMaterial,
   Vector2,
   WebGLRenderer,
 } from "three";
@@ -15,14 +18,14 @@ import { ArenaCamera } from "../camera/arena-camera.js";
 import { buildChampionSilhouette } from "../characters/build-silhouette.js";
 import { resolveSilhouette } from "../characters/silhouette-catalog.js";
 import { applyKilnAtmosphere, createKilnWellEnvironment } from "../environment/kiln-well.js";
-import { benchHex, combatBoardHexes, hexKey, planningBoardHexes } from "../hex/layout.js";
+import { axialToWorld, benchHex, boardCentroid, combatBoardHexes, hexKey, planningBoardHexes } from "../hex/layout.js";
 import { createKilnLighting, retargetWellLight, type KilnLightingRig } from "../lighting/kiln-lighting.js";
 import { standardMaterial } from "../materials/kiln-materials.js";
 import { createBenchRail } from "./bench.js";
 import { createTileRecord, paintTile, tileKindForHex, type TileRecord } from "./hex-tiles.js";
 
 export const ARENA_ART_DISCLAIMER =
-  "Original stylized Cinderwell presentation. Hex tiles, kiln lighting, and champion silhouettes are in-development proxies, not finished production art.";
+  "Original stylized Cinderwell presentation. Champion figures are unfinished stylized silhouettes with distinct bodies, heads, and held shapes, not finished production art. The unmapped kiln token remains an unfinished proxy.";
 
 export interface ArenaUnitView {
   readonly instanceId: string;
@@ -43,6 +46,7 @@ export interface ArenaViewState {
   readonly benchSlots: number;
   readonly units: readonly ArenaUnitView[];
   readonly selectedHex: AxialCoord | null;
+  readonly cameraPreset?: "board" | "lineup";
 }
 
 export interface ArenaViewHandlers {
@@ -55,6 +59,7 @@ interface UnitRecord {
   readonly root: Group;
   readonly flicker: readonly Mesh[];
   readonly healthFill: Mesh;
+  readonly nameLabel: Sprite | null;
   championKey: string;
 }
 
@@ -117,7 +122,8 @@ export class ArenaView {
     this.syncUnits(state);
     this.arenaCamera.frame(state);
     const focus = state.mode === "combat" ? state.combatRows : state.planningRows;
-    retargetWellLight(this.lighting.well, (state.columns - 1) * 0.85, focus * 0.7);
+    const well = boardCentroid(state.columns, focus);
+    retargetWellLight(this.lighting.well, well.x, well.z);
   }
 
   resize(): void {
@@ -193,7 +199,7 @@ export class ArenaView {
     for (const unit of state.units) {
       seen.add(unit.instanceId);
       const recipe = resolveSilhouette(unit.championId, unit.label);
-      const championKey = `${recipe.championId}:${unit.side}`;
+      const championKey = `${recipe.championId}:${unit.side}:${recipe.championId === "cinderwell-unmapped" ? unit.label : ""}`;
       let record = this.unitRecords.get(unit.instanceId);
       if (record === undefined || record.championKey !== championKey) {
         if (record !== undefined) {
@@ -203,8 +209,8 @@ export class ArenaView {
         this.unitRecords.set(unit.instanceId, record);
         this.root.add(record.root);
       }
-      const world = axialToWorldSafe(unit.hex);
-      const baseY = (unit.alive ? 0.2 : 0.04) + (unit.side === "bench" ? 0.08 : 0);
+      const world = axialToWorld(unit.hex);
+      const baseY = (unit.alive ? 0.16 : 0.04) + (unit.side === "bench" ? 0.08 : 0);
       record.root.position.set(world.x, baseY, world.z);
       record.root.userData.baseY = baseY;
       record.root.rotation.y = unit.side === "enemy" ? Math.PI : 0;
@@ -223,6 +229,9 @@ export class ArenaView {
         }
       });
       record.healthFill.visible = unit.alive;
+      if (record.nameLabel !== null) {
+        record.nameLabel.visible = unit.alive;
+      }
     }
     for (const [id, record] of this.unitRecords) {
       if (!seen.has(id)) {
@@ -244,23 +253,31 @@ export class ArenaView {
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.y = 0.01;
     root.add(shadow);
-    const healthBack = new Mesh(new PlaneGeometry(0.78, 0.1), standardMaterial("#1a120e", { roughness: 1 }));
-    healthBack.position.set(0, 1.28 * recipe.scale, 0);
+    const labelY = 1.42 * recipe.scale;
+    const healthBack = new Mesh(new PlaneGeometry(0.86, 0.11), standardMaterial("#1a120e", { roughness: 1 }));
+    healthBack.position.set(0, labelY, 0);
     const healthFill = new Mesh(
-      new PlaneGeometry(0.72, 0.07),
+      new PlaneGeometry(0.8, 0.08),
       standardMaterial("#8fbf6a", { roughness: 0.4, emissive: "#8fbf6a", emissiveIntensity: 0.35 }),
     );
-    healthFill.position.set(0, 1.28 * recipe.scale, 0.01);
+    healthFill.position.set(0, labelY, 0.01);
     root.add(healthBack);
     root.add(healthFill);
-    root.userData = { instanceId: unit.instanceId };
+    const nameLabel = createNameLabel(unit.label, recipe.scale);
+    if (nameLabel !== null) {
+      const labelShift = ((unit.hex.q % 3) - 1) * 0.18;
+      nameLabel.position.set(labelShift, labelY + 0.28, 0);
+      root.add(nameLabel);
+    }
+    root.userData = { instanceId: unit.instanceId, championId: recipe.championId };
     built.root.traverse((child) => {
-      child.userData = { instanceId: unit.instanceId };
+      child.userData = { instanceId: unit.instanceId, championId: recipe.championId };
     });
     return {
       root,
       flicker: built.flicker.filter((node): node is Mesh => node instanceof Mesh),
       healthFill,
+      nameLabel,
       championKey,
     };
   }
@@ -285,6 +302,7 @@ export class ArenaView {
         mesh.scale.setScalar(0.92 + Math.sin(t * 1.7 + mesh.id) * 0.08);
       }
       record.healthFill.lookAt(this.arenaCamera.camera.position);
+      record.nameLabel?.lookAt(this.arenaCamera.camera.position);
     }
     this.renderer.render(this.scene, this.arenaCamera.camera);
   };
@@ -324,16 +342,19 @@ export class ArenaView {
     this.raycaster.setFromCamera(this.pointer, this.arenaCamera.camera);
     const unitRoots = [...this.unitRecords.values()].map((record) => record.root);
     const unitHits = this.raycaster.intersectObjects(unitRoots, true);
-    const unitHit = unitHits.find((hit) => typeof hit.object.userData.instanceId === "string");
+    const unitHit = unitHits.find(
+      (hit) => typeof hit.object.userData.instanceId === "string" && !(hit.object instanceof Sprite),
+    );
     if (unitHit !== undefined && typeof unitHit.object.userData.instanceId === "string") {
       this.handlers.onUnit?.(unitHit.object.userData.instanceId);
       return;
     }
     const tileHits = this.raycaster.intersectObjects(
-      this.tiles.map((tile) => tile.hitMesh),
-      false,
+      this.tiles.map((tile) => tile.group),
+      true,
     );
-    const tile = tileHits[0]?.object;
+    const tileHit = tileHits.find((hit) => hit.object.userData.hex !== undefined);
+    const tile = tileHit?.object;
     if (tile === undefined) {
       return;
     }
@@ -348,11 +369,37 @@ export class ArenaView {
   }
 }
 
-function axialToWorldSafe(hex: AxialCoord): { x: number; z: number } {
-  return {
-    x: Math.sqrt(3) * (hex.q + hex.r / 2),
-    z: 1.5 * hex.r,
-  };
+function createNameLabel(label: string, scale: number): Sprite | null {
+  if (typeof document === "undefined") {
+    return null;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 64;
+  const context = canvas.getContext("2d");
+  if (context === null) {
+    return null;
+  }
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "rgba(18, 12, 10, 0.72)";
+  context.fillRect(8, 12, 240, 40);
+  context.fillStyle = "#f3e6d4";
+  context.font = "28px Palatino, serif";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  const text = label.length > 16 ? `${label.slice(0, 15)}…` : label;
+  context.fillText(text, 128, 32);
+  const texture = new CanvasTexture(canvas);
+  const sprite = new Sprite(
+    new SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+    }),
+  );
+  sprite.scale.set(0.92 * Math.min(scale, 1.7), 0.22 * Math.min(scale, 1.7), 1);
+  sprite.renderOrder = 4;
+  return sprite;
 }
 
 function disposeMaterial(mesh: Mesh): void {

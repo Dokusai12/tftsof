@@ -4,19 +4,29 @@ import {
   ArenaView,
   PRESENTATION_DEMO_DISCLAIMER,
   createCombatPresentationSnapshot,
-  createLineupPresentationSnapshot,
+  createCostBandLineupSnapshot,
   createPlanningPresentationSnapshot,
   detectWebGl2,
   type ArenaViewState,
 } from "@cinderwell/rendering";
 
-type DemoMode = "planning" | "combat" | "lineup";
+type DemoMode = "planning" | "combat" | "lineup" | "cost1" | "cost2" | "cost3" | "cost4" | "cost5" | "cost7";
 
 const webgl = detectWebGl2();
 
 function readDemoMode(): DemoMode {
   const value = new URLSearchParams(window.location.search).get("view");
-  if (value === "combat" || value === "lineup" || value === "planning") {
+  if (
+    value === "combat" ||
+    value === "lineup" ||
+    value === "planning" ||
+    value === "cost1" ||
+    value === "cost2" ||
+    value === "cost3" ||
+    value === "cost4" ||
+    value === "cost5" ||
+    value === "cost7"
+  ) {
     return value;
   }
   return "planning";
@@ -26,8 +36,23 @@ function snapshotFor(mode: DemoMode): ArenaViewState {
   if (mode === "combat") {
     return createCombatPresentationSnapshot();
   }
-  if (mode === "lineup") {
-    return createLineupPresentationSnapshot();
+  if (mode === "lineup" || mode === "cost1") {
+    return createCostBandLineupSnapshot(1);
+  }
+  if (mode === "cost2") {
+    return createCostBandLineupSnapshot(2);
+  }
+  if (mode === "cost3") {
+    return createCostBandLineupSnapshot(3);
+  }
+  if (mode === "cost4") {
+    return createCostBandLineupSnapshot(4);
+  }
+  if (mode === "cost5") {
+    return createCostBandLineupSnapshot(5);
+  }
+  if (mode === "cost7") {
+    return createCostBandLineupSnapshot(7);
   }
   return createPlanningPresentationSnapshot();
 }
@@ -73,8 +98,23 @@ export function ArenaDemo() {
           <button type="button" className={mode === "combat" ? "primary" : undefined} onClick={() => setMode("combat")}>
             Combat
           </button>
-          <button type="button" className={mode === "lineup" ? "primary" : undefined} onClick={() => setMode("lineup")}>
-            Silhouette lineup
+          <button type="button" className={mode === "lineup" || mode === "cost1" ? "primary" : undefined} onClick={() => setMode("cost1")}>
+            1-cost
+          </button>
+          <button type="button" className={mode === "cost2" ? "primary" : undefined} onClick={() => setMode("cost2")}>
+            2-cost
+          </button>
+          <button type="button" className={mode === "cost3" ? "primary" : undefined} onClick={() => setMode("cost3")}>
+            3-cost
+          </button>
+          <button type="button" className={mode === "cost4" ? "primary" : undefined} onClick={() => setMode("cost4")}>
+            4-cost
+          </button>
+          <button type="button" className={mode === "cost5" ? "primary" : undefined} onClick={() => setMode("cost5")}>
+            5-cost
+          </button>
+          <button type="button" className={mode === "cost7" ? "primary" : undefined} onClick={() => setMode("cost7")}>
+            7-cost
           </button>
         </div>
       </header>

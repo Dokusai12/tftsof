@@ -47,15 +47,21 @@ export {
 } from "./camera/arena-camera.js";
 export {
   createCombatPresentationSnapshot,
+  createCostBandLineupSnapshot,
   createLineupPresentationSnapshot,
   createPlanningPresentationSnapshot,
   PRESENTATION_DEMO_DISCLAIMER,
   presentationSnapshotHasNoCommands,
 } from "./presentation/demo-snapshots.js";
+export {
+  figurePlanFor,
+  unfinishedProxyIds,
+  type ChampionFigurePlan,
+} from "./characters/champion-figure-plans.js";
 
 export const RENDERING_PACKAGE_STATUS = "stylized_presentation_in_development" as const;
 export const ARENA_STATUS = "stylized_in_development" as const;
 export const CAMERA_STATUS = "elevated_angled_limited_zoom" as const;
-export const CHARACTERS_STATUS = "silhouette_proxies" as const;
+export const CHARACTERS_STATUS = "stylized_silhouettes_unfinished" as const;
 export const LIGHTING_STATUS = "kiln_rig" as const;
 export const FINISHED_ART = false;

@@ -15,8 +15,9 @@ export function LobbyPanel(props: {
       </p>
       <p className="disclaimer">
         The live match arena uses original stylized Cinderwell presentation. Hex tiles, lighting, and
-        champion silhouettes are in-development proxies, not finished production art. The live match
-        loads the original Cinderwell roster pack when that pack validates.
+        champion figures are unfinished stylized silhouettes, not finished production art. The
+        unmapped kiln token remains an unfinished proxy. The live match loads the original
+        Cinderwell roster pack when that pack validates.
       </p>
       <button type="button" className="primary" data-testid="start-match" onClick={props.onStart}>
         Start local match

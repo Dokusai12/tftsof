@@ -148,11 +148,11 @@ function recipe(
   palette: TraitPaletteId,
   accessory: SilhouetteAccessory,
 ): SilhouetteRecipe {
-  const scale = cost >= 7 ? 2.15 : cost >= 5 ? 1.92 : cost >= 4 ? 1.82 : cost >= 3 ? 1.74 : cost >= 2 ? 1.68 : 1.62;
+  const scale = cost >= 7 ? 2.28 : cost >= 5 ? 2.02 : cost >= 4 ? 1.9 : cost >= 3 ? 1.8 : cost >= 2 ? 1.72 : 1.66;
   return { championId, name, cost, archetype, palette, accessory, scale, finishedArt: false };
 }
 
-/** Original Cinderwell roster presentation recipes. Silhouette proxies, not finished character models. */
+/** Original Cinderwell roster presentation recipes. Unfinished stylized silhouettes, not finished character models. */
 export const CINDERWELL_ROSTER_SILHOUETTES: readonly SilhouetteRecipe[] = [
   recipe("cinderwell-wicklet", "Wicklet", 1, "wick", "kilnborn", "staff"),
   recipe("cinderwell-brasslet", "Brasslet", 1, "kettle", "kilnborn", "rivets"),
@@ -279,9 +279,18 @@ export const FALLBACK_SILHOUETTE: SilhouetteRecipe = recipe(
   "rivets",
 );
 
+function lookupChampionId(championId: string): SilhouetteRecipe | undefined {
+  const direct = BY_ID.get(championId);
+  if (direct !== undefined) {
+    return direct;
+  }
+  const prefixed = championId.startsWith("cinderwell-") ? championId : `cinderwell-${championId}`;
+  return BY_ID.get(prefixed);
+}
+
 export function resolveSilhouette(championId?: string, label?: string): SilhouetteRecipe {
-  if (championId !== undefined) {
-    const byId = BY_ID.get(championId);
+  if (championId !== undefined && championId.length > 0) {
+    const byId = lookupChampionId(championId);
     if (byId !== undefined) {
       return byId;
     }
@@ -290,6 +299,10 @@ export function resolveSilhouette(championId?: string, label?: string): Silhouet
     const byName = BY_NAME.get(label.toLowerCase());
     if (byName !== undefined) {
       return byName;
+    }
+    const byLabelId = lookupChampionId(label);
+    if (byLabelId !== undefined) {
+      return byLabelId;
     }
   }
   return FALLBACK_SILHOUETTE;
