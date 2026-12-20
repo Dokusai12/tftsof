@@ -1,7 +1,7 @@
 # Known issues
 
 - The Wave 1 local client can start a match, shop, deploy, and play back simulated combat. It is not the finished game.
-- Placeholder hex art and unit markers are unfinished and labelled as such.
+- The arena now uses original stylized kiln-well presentation, readable hex tiles, lighting, a bench rail, and champion silhouette proxies. These are labelled unfinished and are not production art. Unique finished sculpts, combat VFX, and animation sets remain outstanding.
 - Seven opponents use simple legal command play for this slice only. They are not the finished strategic AI.
 - The engine auto-resolves combat when planning ends. The client snapshots boards, then plays back stored `CombatResult` events. There is no pause-at-combat engine API yet.
 - Numerical rules remain unfrozen. Starting gold in this slice is the labelled assumption of 4.

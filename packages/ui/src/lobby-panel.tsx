@@ -15,12 +15,16 @@ export function LobbyPanel(props: {
         strategic AI.
       </p>
       <p className="disclaimer">
-        Board markers, lighting, and champion tokens are unfinished placeholder art, not production
-        visuals. The roster is an internal slice fixture, not the release content pack.
+        The arena uses original stylized Cinderwell presentation. Hex tiles, lighting, and champion
+        silhouettes are in-development proxies, not finished production art. The roster is an
+        internal slice fixture, not the release content pack.
       </p>
       <button type="button" className="primary" data-testid="start-match" onClick={props.onStart}>
         Start local match
       </button>
+      <p>
+        <a href="/arena.html">Open the arena presentation demo</a>
+      </p>
       <dl>
         <div>
           <dt>WebGL2</dt>

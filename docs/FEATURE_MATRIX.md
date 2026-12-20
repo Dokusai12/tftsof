@@ -14,7 +14,7 @@ Statuses: Not started, In development, Implemented, Tested, Integrated, Verified
 | Economy, shops, shared pools | Integrated | Client shop actions send engine commands |
 | Original complete content pack | Not started | Internal slice fixture only |
 | AI opponents | In development | Slice uses simple legal command play, labelled unfinished |
-| 3D arena and match UI | In development | Placeholder hex board and match HUD; not production art |
+| 3D arena and match UI | In development | Original stylized kiln-well arena and silhouette proxies; not finished production art |
 | Audio playback | Not started | Bus contract only |
 | Private multiplayer | Not started | Health endpoint only |
 | Replays and inspection | Not started | |

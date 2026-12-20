@@ -53,6 +53,10 @@ h1 {
   color: #d7c2a8;
 }
 
+.lobby a {
+  color: #f0c27a;
+}
+
 .disclaimer {
   font-size: 0.9rem;
 }
