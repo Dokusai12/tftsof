@@ -97,6 +97,9 @@ function spawnUnit(
     manaLockTicks: ability.manaLockTicks,
     abilityHandlerId: ability.abilityHandlerId,
     attackDelivery: ability.attackDelivery,
+    critChancePercent: ability.critChancePercent,
+    critDamagePercent: ability.critDamagePercent,
+    windupTicks: ability.windupTicks,
     manaLockUntilTick: 0,
     nextAttackTick: 1,
     nextMoveTick: 1,
@@ -104,6 +107,8 @@ function spawnUnit(
     alive: true,
     shields: [],
     statuses: [],
+    dots: [],
+    windup: null,
     summoned: false,
   };
 
@@ -122,6 +127,14 @@ function spawnUnit(
       sourceId: unit.instanceId,
       appliedTick: 0,
       untilTick: 1 + ability.startingStunTicks,
+    });
+  }
+  for (const immunity of ability.startingImmunities) {
+    unit.statuses.push({
+      kind: immunity,
+      sourceId: unit.instanceId,
+      appliedTick: 0,
+      untilTick: 1_000_000,
     });
   }
 

@@ -43,12 +43,15 @@ export { mitigateMagicDamage } from "./damage/magic.js";
 export { mitigatePhysicalDamage } from "./damage/physical.js";
 export { mitigateTrueDamage } from "./damage/true-damage.js";
 export { dealDamage } from "./damage/deal-damage.js";
+export { rollCriticalStrike } from "./damage/crit.js";
 export { heal } from "./effects/heal.js";
 export { applyShield } from "./effects/shield.js";
 export { applyStatus } from "./effects/status.js";
+export { applyDot } from "./effects/dot.js";
 export { findTargets } from "./targeting/find-targets.js";
 export { createProjectile } from "./projectiles/create-projectile.js";
 export { summonUnit } from "./abilities/summon.js";
+export { dashToward, knockbackFrom, teleportTo } from "./movement/forced.js";
 export {
   defaultCombatBounds,
   hexDistance,

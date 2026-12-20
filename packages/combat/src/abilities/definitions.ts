@@ -89,11 +89,59 @@ export interface ShieldEffect {
   readonly target: TargetSpec;
 }
 
+export const APPLY_STATUS_KINDS = [
+  "stun",
+  "stun_immune",
+  "cc_immune",
+  "damage_immune",
+  "untargetable",
+] as const;
+export type ApplyStatusKind = (typeof APPLY_STATUS_KINDS)[number];
+
 export interface ApplyStatusEffect {
   readonly kind: "apply_status";
-  readonly status: "stun";
+  readonly status: ApplyStatusKind;
   readonly durationTicks: number;
   readonly target: TargetSpec;
+}
+
+export interface ApplyDotEffect {
+  readonly kind: "apply_dot";
+  readonly damageType: AbilityDamageType;
+  readonly amount: number;
+  readonly amountFrom: AmountSource;
+  readonly intervalTicks: number;
+  readonly durationTicks: number;
+  readonly target: TargetSpec;
+}
+
+export interface DashEffect {
+  readonly kind: "dash";
+  readonly hexes: number;
+  readonly target: TargetSpec;
+}
+
+export interface KnockbackEffect {
+  readonly kind: "knockback";
+  readonly hexes: number;
+  readonly target: TargetSpec;
+}
+
+export interface TeleportHexDestination {
+  readonly kind: "hex";
+  readonly hex: { readonly q: number; readonly r: number };
+}
+
+export interface TeleportAdjacentDestination {
+  readonly kind: "adjacent_to_target";
+}
+
+export type TeleportDestination = TeleportHexDestination | TeleportAdjacentDestination;
+
+export interface TeleportEffect {
+  readonly kind: "teleport";
+  readonly destination: TeleportDestination;
+  readonly target?: TargetSpec | undefined;
 }
 
 export interface CreateProjectileEffect {
@@ -115,6 +163,10 @@ export type AbilityEffect =
   | HealEffect
   | ShieldEffect
   | ApplyStatusEffect
+  | ApplyDotEffect
+  | DashEffect
+  | KnockbackEffect
+  | TeleportEffect
   | CreateProjectileEffect
   | SummonUnitEffect;
 
@@ -143,9 +195,41 @@ export const abilityEffectSchema: z.ZodType<AbilityEffect> = z.discriminatedUnio
   }),
   z.strictObject({
     kind: z.literal("apply_status"),
-    status: z.literal("stun"),
+    status: z.enum(APPLY_STATUS_KINDS),
     durationTicks: z.number().int().positive(),
     target: targetSpecSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("apply_dot"),
+    damageType: z.enum(DAMAGE_TYPES),
+    ...amountFields,
+    intervalTicks: z.number().int().positive(),
+    durationTicks: z.number().int().positive(),
+    target: targetSpecSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("dash"),
+    hexes: z.number().int().positive(),
+    target: targetSpecSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("knockback"),
+    hexes: z.number().int().positive(),
+    target: targetSpecSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("teleport"),
+    destination: z.discriminatedUnion("kind", [
+      z.strictObject({
+        kind: z.literal("hex"),
+        hex: z.strictObject({
+          q: z.number().int(),
+          r: z.number().int(),
+        }),
+      }),
+      z.strictObject({ kind: z.literal("adjacent_to_target") }),
+    ]),
+    target: targetSpecSchema.optional(),
   }),
   z.strictObject({
     kind: z.literal("create_projectile"),

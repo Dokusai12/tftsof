@@ -7,6 +7,7 @@ export interface CombatSeededRng {
   readonly seed: string;
   nextUint32(): number;
   nextInt(maxExclusive: number): number;
+  nextPercent(): number;
 }
 
 function hashSeed(seed: string): number {
@@ -38,6 +39,9 @@ export function createCombatRng(seed: string): CombatSeededRng {
         throw new Error("nextInt requires a positive integer bound.");
       }
       return nextUint32() % maxExclusive;
+    },
+    nextPercent(): number {
+      return nextUint32() % 100;
     },
   };
 }

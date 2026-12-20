@@ -10,6 +10,7 @@ export interface CreateProjectileRequest {
   readonly damageType: DamageType;
   readonly origin: CombatProjectile["origin"];
   readonly speedHexesPerTick?: number | undefined;
+  readonly critical?: boolean | undefined;
 }
 
 export function createProjectile(
@@ -27,6 +28,7 @@ export function createProjectile(
     speedHexesPerTick:
       request.speedHexesPerTick ?? PROJECTILE_TRAVEL.speedHexesPerTick.value,
     origin: request.origin,
+    critical: request.critical === true,
   };
   context.projectiles.push(projectile);
   context.events.push({

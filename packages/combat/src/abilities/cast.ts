@@ -3,9 +3,16 @@ import { ABILITY_RECURSION_LIMIT } from "../simulation/constants.js";
 import type { CombatContext } from "../simulation/context.js";
 import type { CombatRuntimeUnit } from "../simulation/state.js";
 import { dealDamage } from "../damage/deal-damage.js";
+import { applyDot } from "../effects/dot.js";
 import { heal } from "../effects/heal.js";
 import { applyShield } from "../effects/shield.js";
 import { applyStatus } from "../effects/status.js";
+import {
+  adjacentEmptyHex,
+  dashToward,
+  knockbackFrom,
+  teleportTo,
+} from "../movement/forced.js";
 import { createProjectile } from "../projectiles/create-projectile.js";
 import { findTargets } from "../targeting/find-targets.js";
 import {
@@ -91,6 +98,49 @@ function executeEffect(
           kind: effect.status,
           durationTicks: effect.durationTicks,
         });
+      }
+      return;
+    }
+    case "apply_dot": {
+      const amount = resolveAmount(source, effect.amount, effect.amountFrom);
+      for (const target of findTargets(context, source, effect.target)) {
+        applyDot(context, {
+          sourceId: source.instanceId,
+          target,
+          damageType: effect.damageType,
+          damagePerTick: amount,
+          intervalTicks: effect.intervalTicks,
+          durationTicks: effect.durationTicks,
+        });
+      }
+      return;
+    }
+    case "dash": {
+      const target = findTargets(context, source, effect.target)[0];
+      if (target !== undefined) {
+        dashToward(context, source, target.hex, effect.hexes);
+      }
+      return;
+    }
+    case "knockback": {
+      for (const target of findTargets(context, source, effect.target)) {
+        knockbackFrom(context, target, source.hex, effect.hexes);
+      }
+      return;
+    }
+    case "teleport": {
+      if (effect.destination.kind === "hex") {
+        teleportTo(context, source, effect.destination.hex);
+        return;
+      }
+      const spec = effect.target ?? { kind: "current_target" as const };
+      const target = findTargets(context, source, spec)[0];
+      if (target === undefined) {
+        return;
+      }
+      const destination = adjacentEmptyHex(context, target.hex, source);
+      if (destination !== null) {
+        teleportTo(context, source, destination);
       }
       return;
     }

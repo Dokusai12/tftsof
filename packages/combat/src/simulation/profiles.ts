@@ -6,11 +6,17 @@ import {
   type AbilityDefinition,
 } from "../abilities/definitions.js";
 import {
+  ATTACK_WINDUP,
+  CRITICAL_STRIKE,
   DEFAULT_ABILITY_HANDLER_ID,
   DEFAULT_ABILITY_STATS,
 } from "./constants.js";
 import type { CombatUnitSnapshot } from "./contracts.js";
-import type { AttackDelivery } from "./state.js";
+import {
+  IMMUNITY_STATUS_KINDS,
+  type AttackDelivery,
+  type ImmunityStatusKind,
+} from "./state.js";
 
 export interface CombatUnitStatOverrides {
   readonly maxHealth?: number | undefined;
@@ -30,6 +36,10 @@ export interface CombatUnitStatOverrides {
   readonly attackDelivery?: AttackDelivery | undefined;
   readonly startingShield?: number | undefined;
   readonly startingStunTicks?: number | undefined;
+  readonly critChancePercent?: number | undefined;
+  readonly critDamagePercent?: number | undefined;
+  readonly windupTicks?: number | undefined;
+  readonly startingImmunities?: readonly ImmunityStatusKind[] | undefined;
 }
 
 export const combatUnitStatOverridesSchema = z.strictObject({
@@ -50,18 +60,24 @@ export const combatUnitStatOverridesSchema = z.strictObject({
   attackDelivery: z.enum(["auto", "melee", "projectile"]).optional(),
   startingShield: z.number().int().nonnegative().optional(),
   startingStunTicks: z.number().int().nonnegative().optional(),
+  critChancePercent: z.number().int().min(0).max(100).optional(),
+  critDamagePercent: z.number().int().min(100).optional(),
+  windupTicks: z.number().int().nonnegative().optional(),
+  startingImmunities: z.array(z.enum(IMMUNITY_STATUS_KINDS)).optional(),
 });
 
 export interface CombatSimulationConfig {
   readonly unitStats?: Readonly<Record<string, CombatUnitStatOverrides>> | undefined;
   readonly tickCap?: number | undefined;
   readonly abilityHandlers?: Readonly<Record<string, AbilityDefinition>> | undefined;
+  readonly overtimeStartTick?: number | undefined;
 }
 
 export const combatSimulationConfigSchema = z.strictObject({
   unitStats: z.record(z.string(), combatUnitStatOverridesSchema).optional(),
   tickCap: z.number().int().positive().optional(),
   abilityHandlers: z.record(z.string(), abilityDefinitionSchema).optional(),
+  overtimeStartTick: z.number().int().nonnegative().optional(),
 });
 
 export type ResolvedCombatStats = ChampionCombatStats;
@@ -78,6 +94,10 @@ export interface ResolvedAbilityStats {
   readonly attackDelivery: AttackDelivery;
   readonly startingShield: number;
   readonly startingStunTicks: number;
+  readonly critChancePercent: number;
+  readonly critDamagePercent: number;
+  readonly windupTicks: number;
+  readonly startingImmunities: readonly ImmunityStatusKind[];
 }
 
 export function resolveCombatStats(
@@ -120,5 +140,11 @@ export function resolveAbilityStats(
     attackDelivery: overrides?.attackDelivery ?? "auto",
     startingShield: overrides?.startingShield ?? 0,
     startingStunTicks: overrides?.startingStunTicks ?? 0,
+    critChancePercent:
+      overrides?.critChancePercent ?? CRITICAL_STRIKE.defaultChancePercent.value,
+    critDamagePercent:
+      overrides?.critDamagePercent ?? CRITICAL_STRIKE.defaultDamagePercent.value,
+    windupTicks: overrides?.windupTicks ?? ATTACK_WINDUP.defaultTicks.value,
+    startingImmunities: overrides?.startingImmunities ?? [],
   };
 }

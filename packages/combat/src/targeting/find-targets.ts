@@ -1,6 +1,6 @@
 import { hexDistance } from "../movement/hex-grid.js";
 import type { CombatContext } from "../simulation/context.js";
-import type { CombatRuntimeUnit } from "../simulation/state.js";
+import { isUntargetable, type CombatRuntimeUnit } from "../simulation/state.js";
 import type { TargetFilter, TargetSpec } from "../abilities/definitions.js";
 import { compareUnitIds } from "./acquire-target.js";
 
@@ -71,7 +71,12 @@ export function findTargets(
       return [];
     }
     const current = context.units.find((unit) => unit.instanceId === source.targetId);
-    if (current === undefined || !current.alive || current.team === source.team) {
+    if (
+      current === undefined ||
+      !current.alive ||
+      current.team === source.team ||
+      isUntargetable(current, context.tick)
+    ) {
       return [];
     }
     return [current];
@@ -80,7 +85,8 @@ export function findTargets(
   const candidates = context.units.filter(
     (candidate) =>
       matchesFilter(source, candidate, spec.filter) &&
-      inRange(source, candidate, spec.kind === "all_in_range" ? spec.range : spec.range),
+      inRange(source, candidate, spec.kind === "all_in_range" ? spec.range : spec.range) &&
+      !(spec.filter === "enemies" && isUntargetable(candidate, context.tick)),
   );
 
   if (spec.kind === "closest") {

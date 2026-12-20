@@ -173,7 +173,7 @@ export const UNIT_ACTION_ORDER = {
   status: "assumption" as const,
   source: "docs/mechanics.md — deterministic tie-breaks are not documented",
   notes:
-    "Each tick, statuses and shields expire, projectiles advance, then living units act in ascending instanceId order. Casts resolve before basic attacks.",
+    "Each tick, statuses and shields expire, overtime updates, damage-over-time ticks, projectiles advance, then living units act in ascending instanceId order. Windups resolve before new casts or attacks.",
 };
 
 /**
@@ -276,3 +276,84 @@ export const ABILITY_RECURSION_LIMIT = {
 };
 
 export const NONE_ABILITY_HANDLER_ID = "none" as const;
+
+/**
+ * Critical strikes. Official Set 19 crit chance and multiplier were not opened.
+ * Default chance 0 keeps unconfigured fights free of crit rolls.
+ */
+export const CRITICAL_STRIKE = {
+  defaultChancePercent: {
+    value: 0,
+    status: "assumption",
+    source: "CombatInput has no crit-chance field; no opened Set 19 source stated base crit",
+    notes: "Placeholder default. Combat-only config can set critChancePercent. Rolls use the seeded combat RNG.",
+  },
+  defaultDamagePercent: {
+    value: 150,
+    status: "assumption",
+    source: "No opened Set 19 source stated the crit damage multiplier",
+    notes: "Placeholder: a critical hit deals floor(raw * 150 / 100) damage before mitigation.",
+  },
+} as const;
+
+/**
+ * Basic-attack windup. Default 0 keeps existing instant-hit tests valid.
+ * Non-zero windup delays the hit until the windup completes.
+ */
+export const ATTACK_WINDUP = {
+  defaultTicks: {
+    value: 0,
+    status: "assumption",
+    source: "docs/mechanics.md — attack windup is not documented",
+    notes: "Placeholder. Windup 0 resolves the attack on the same tick. Non-zero windup cancels if the target dies, leaves range, or the attacker is stunned.",
+  },
+} as const;
+
+/**
+ * Overtime. Wiki overtime stacking is unverified for patch 19.2.
+ * Start tick 0 disables overtime.
+ */
+export const OVERTIME = {
+  defaultStartTick: {
+    value: 800,
+    status: "assumption",
+    source: "docs/mechanics.md — overtime as a 19.2 rule is not documented; wiki stacking is unverified",
+    notes: "Placeholder start. Combat-only config can move or disable it with overtimeStartTick 0.",
+  },
+  intervalTicks: {
+    value: 20,
+    status: "assumption",
+    source: "TICK_DURATION_MS assumption is 50ms, so 20 ticks is one second",
+    notes: "Placeholder overtime step interval.",
+  },
+  damagePercentPerStack: {
+    value: 10,
+    status: "assumption",
+    source: "Wiki overtime: +10% damage each second, unverified for 19.2",
+    notes: "Placeholder outgoing damage increase per overtime stack.",
+  },
+  attackSpeedPercentPerStack: {
+    value: 10,
+    status: "assumption",
+    source: "Wiki overtime: +10% attack speed each second, unverified for 19.2",
+    notes: "Placeholder attack-interval reduction per overtime stack.",
+  },
+  supportReductionPercentPerStack: {
+    value: 10,
+    status: "assumption",
+    source: "Wiki overtime: −10% healing and shielding received, unverified for 19.2",
+    notes: "Placeholder healing and shielding reduction per overtime stack.",
+  },
+  crowdControlReductionPercentPerStack: {
+    value: 10,
+    status: "assumption",
+    source: "Wiki overtime: −10% crowd-control duration, unverified for 19.2",
+    notes: "Placeholder stun-duration reduction per overtime stack.",
+  },
+  reductionCapPercent: {
+    value: 70,
+    status: "assumption",
+    source: "Wiki overtime caps healing, shielding, and CC reductions at 70%, unverified for 19.2",
+    notes: "Placeholder cap for overtime support and crowd-control reductions.",
+  },
+} as const;

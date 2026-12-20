@@ -12,7 +12,20 @@ import type { CombatUnitSnapshot } from "./contracts.js";
 export type CombatTeam = "attacker" | "defender";
 export type AttackDelivery = "auto" | "melee" | "projectile";
 export type DamageType = "physical" | "magic" | "true";
-export type StatusKind = "stun";
+export type StatusKind =
+  | "stun"
+  | "stun_immune"
+  | "cc_immune"
+  | "damage_immune"
+  | "untargetable";
+
+export const IMMUNITY_STATUS_KINDS = [
+  "stun_immune",
+  "cc_immune",
+  "damage_immune",
+  "untargetable",
+] as const;
+export type ImmunityStatusKind = (typeof IMMUNITY_STATUS_KINDS)[number];
 
 export interface CombatShield {
   amount: number;
@@ -27,6 +40,24 @@ export interface CombatStatus {
   readonly sourceId: UnitInstanceId;
   readonly appliedTick: number;
   untilTick: number;
+}
+
+export interface CombatDot {
+  readonly sourceId: UnitInstanceId;
+  readonly damageType: DamageType;
+  readonly damagePerTick: number;
+  readonly intervalTicks: number;
+  nextTick: number;
+  readonly untilTick: number;
+  readonly sequence: number;
+}
+
+export interface AttackWindup {
+  readonly targetId: UnitInstanceId;
+  remainingTicks: number;
+  readonly rawDamage: number;
+  readonly damageType: DamageType;
+  readonly critical: boolean;
 }
 
 export interface CombatRuntimeUnit {
@@ -53,6 +84,9 @@ export interface CombatRuntimeUnit {
   readonly manaLockTicks: number;
   readonly abilityHandlerId: string;
   readonly attackDelivery: AttackDelivery;
+  readonly critChancePercent: number;
+  readonly critDamagePercent: number;
+  readonly windupTicks: number;
   manaLockUntilTick: number;
   nextAttackTick: number;
   nextMoveTick: number;
@@ -60,6 +94,8 @@ export interface CombatRuntimeUnit {
   alive: boolean;
   shields: CombatShield[];
   statuses: CombatStatus[];
+  dots: CombatDot[];
+  windup: AttackWindup | null;
   readonly summoned: boolean;
 }
 
@@ -89,10 +125,28 @@ export function shieldTotal(unit: CombatRuntimeUnit): number {
   return unit.shields.reduce((sum, shield) => sum + shield.amount, 0);
 }
 
+export function hasStatus(
+  unit: CombatRuntimeUnit,
+  kind: StatusKind,
+  tick: number,
+): boolean {
+  return unit.statuses.some((status) => status.kind === kind && tick < status.untilTick);
+}
+
 export function isStunned(unit: CombatRuntimeUnit, tick: number): boolean {
-  return unit.statuses.some(
-    (status) => status.kind === "stun" && tick < status.untilTick,
-  );
+  return hasStatus(unit, "stun", tick);
+}
+
+export function isCrowdControlImmune(unit: CombatRuntimeUnit, tick: number): boolean {
+  return hasStatus(unit, "cc_immune", tick) || hasStatus(unit, "stun_immune", tick);
+}
+
+export function isDamageImmune(unit: CombatRuntimeUnit, tick: number): boolean {
+  return hasStatus(unit, "damage_immune", tick);
+}
+
+export function isUntargetable(unit: CombatRuntimeUnit, tick: number): boolean {
+  return hasStatus(unit, "untargetable", tick);
 }
 
 export function isManaLocked(unit: CombatRuntimeUnit, tick: number): boolean {

@@ -51,6 +51,7 @@ export interface DamageAppliedEvent {
   readonly remainingHealth: number;
   readonly damageType: DamageType;
   readonly formulaStatus: VerificationStatus;
+  readonly critical: boolean;
 }
 
 export interface UnitDiedEvent {
@@ -209,6 +210,91 @@ export interface SummonFailedEvent {
   readonly reason: "no_empty_adjacent_hex";
 }
 
+export interface DamageBlockedEvent {
+  readonly type: "damage_blocked";
+  readonly tick: number;
+  readonly sourceId: UnitInstanceId;
+  readonly targetId: UnitInstanceId;
+  readonly rawDamage: number;
+  readonly reason: "damage_immune";
+}
+
+export interface StatusBlockedEvent {
+  readonly type: "status_blocked";
+  readonly tick: number;
+  readonly sourceId: UnitInstanceId;
+  readonly targetId: UnitInstanceId;
+  readonly status: StatusKind;
+  readonly reason: "crowd_control_immune";
+}
+
+export interface AttackWindupStartedEvent {
+  readonly type: "attack_windup_started";
+  readonly tick: number;
+  readonly attackerId: UnitInstanceId;
+  readonly targetId: UnitInstanceId;
+  readonly windupTicks: number;
+}
+
+export interface AttackWindupCancelledEvent {
+  readonly type: "attack_windup_cancelled";
+  readonly tick: number;
+  readonly attackerId: UnitInstanceId;
+  readonly targetId: UnitInstanceId;
+  readonly reason: "target_unavailable" | "out_of_range" | "stunned";
+}
+
+export interface UnitRelocatedEvent {
+  readonly type: "unit_relocated";
+  readonly tick: number;
+  readonly unitId: UnitInstanceId;
+  readonly from: AxialCoord;
+  readonly to: AxialCoord;
+  readonly kind: "dash" | "knockback" | "teleport";
+}
+
+export interface DotAppliedEvent {
+  readonly type: "dot_applied";
+  readonly tick: number;
+  readonly sourceId: UnitInstanceId;
+  readonly targetId: UnitInstanceId;
+  readonly damageType: DamageType;
+  readonly damagePerTick: number;
+  readonly intervalTicks: number;
+  readonly untilTick: number;
+}
+
+export interface DotTickedEvent {
+  readonly type: "dot_ticked";
+  readonly tick: number;
+  readonly sourceId: UnitInstanceId;
+  readonly targetId: UnitInstanceId;
+  readonly damageType: DamageType;
+  readonly rawDamage: number;
+}
+
+export interface DotExpiredEvent {
+  readonly type: "dot_expired";
+  readonly tick: number;
+  readonly targetId: UnitInstanceId;
+  readonly sourceId: UnitInstanceId;
+}
+
+export interface OvertimeTickEvent {
+  readonly type: "overtime_tick";
+  readonly tick: number;
+  readonly stacks: number;
+  readonly damagePercentBonus: number;
+}
+
+export interface CriticalHitEvent {
+  readonly type: "critical_hit";
+  readonly tick: number;
+  readonly sourceId: UnitInstanceId;
+  readonly targetId: UnitInstanceId;
+  readonly rawDamage: number;
+}
+
 export type CombatEvent =
   | CombatStartedEvent
   | TargetAcquiredEvent
@@ -233,4 +319,14 @@ export type CombatEvent =
   | ProjectileHitEvent
   | ProjectileFizzledEvent
   | UnitSummonedEvent
-  | SummonFailedEvent;
+  | SummonFailedEvent
+  | DamageBlockedEvent
+  | StatusBlockedEvent
+  | AttackWindupStartedEvent
+  | AttackWindupCancelledEvent
+  | UnitRelocatedEvent
+  | DotAppliedEvent
+  | DotTickedEvent
+  | DotExpiredEvent
+  | OvertimeTickEvent
+  | CriticalHitEvent;

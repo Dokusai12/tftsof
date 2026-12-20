@@ -3,7 +3,12 @@ import type { UnitInstanceId } from "@cinderwell/protocol";
 import { grantMana } from "../abilities/mana.js";
 import { absorbWithShields } from "../effects/shield.js";
 import { findUnit, recordDamage, type CombatContext } from "../simulation/context.js";
-import type { CombatRuntimeUnit, DamageType } from "../simulation/state.js";
+import { scaleOutgoingDamage } from "../simulation/overtime.js";
+import {
+  isDamageImmune,
+  type CombatRuntimeUnit,
+  type DamageType,
+} from "../simulation/state.js";
 import { mitigateMagicDamage } from "./magic.js";
 import { mitigatePhysicalDamage } from "./physical.js";
 import { mitigateTrueDamage } from "./true-damage.js";
@@ -13,6 +18,7 @@ export interface DealDamageRequest {
   readonly target: CombatRuntimeUnit;
   readonly rawDamage: number;
   readonly damageType: DamageType;
+  readonly critical?: boolean | undefined;
 }
 
 export interface DealDamageResult {
@@ -68,8 +74,28 @@ export function dealDamage(
   context: CombatContext,
   request: DealDamageRequest,
 ): DealDamageResult {
-  const rawDamage = Math.max(0, Math.trunc(request.rawDamage));
+  const incoming = Math.max(0, Math.trunc(request.rawDamage));
+  const rawDamage = scaleOutgoingDamage(context, incoming);
   if (!request.target.alive) {
+    return {
+      rawDamage,
+      mitigatedDamage: 0,
+      shieldAbsorbed: 0,
+      healthDamage: 0,
+      remainingHealth: request.target.health,
+      killed: false,
+    };
+  }
+
+  if (isDamageImmune(request.target, context.tick)) {
+    context.events.push({
+      type: "damage_blocked",
+      tick: context.tick,
+      sourceId: request.sourceId,
+      targetId: request.target.instanceId,
+      rawDamage,
+      reason: "damage_immune",
+    });
     return {
       rawDamage,
       mitigatedDamage: 0,
@@ -109,6 +135,7 @@ export function dealDamage(
     remainingHealth,
     damageType: request.damageType,
     formulaStatus: mitigation.formulaStatus,
+    critical: request.critical === true,
   });
 
   let killed = false;

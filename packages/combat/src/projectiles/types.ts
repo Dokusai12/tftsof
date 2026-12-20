@@ -11,4 +11,5 @@ export interface CombatProjectile {
   readonly rawDamage: number;
   readonly speedHexesPerTick: number;
   readonly origin: "basic_attack" | "ability";
+  readonly critical: boolean;
 }

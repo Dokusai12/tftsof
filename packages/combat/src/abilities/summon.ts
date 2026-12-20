@@ -83,6 +83,9 @@ export function summonUnit(
     manaLockTicks: request.source.manaLockTicks,
     abilityHandlerId: request.source.abilityHandlerId,
     attackDelivery: request.source.attackDelivery,
+    critChancePercent: request.source.critChancePercent,
+    critDamagePercent: request.source.critDamagePercent,
+    windupTicks: request.source.windupTicks,
     manaLockUntilTick: 0,
     nextAttackTick: context.tick + 1,
     nextMoveTick: context.tick + 1,
@@ -90,6 +93,8 @@ export function summonUnit(
     alive: true,
     shields: [],
     statuses: [],
+    dots: [],
+    windup: null,
     summoned: true,
   };
   context.units.push(summon);

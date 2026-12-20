@@ -20,6 +20,7 @@ export interface CombatContext {
   nextSummonSeq: number;
   nextEffectSeq: number;
   recursionDepth: number;
+  overtimeStacks: number;
 }
 
 export function recordDamage(

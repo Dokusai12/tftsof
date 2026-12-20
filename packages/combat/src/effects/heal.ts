@@ -1,6 +1,7 @@
 import type { UnitInstanceId } from "@cinderwell/protocol";
 
 import type { CombatContext } from "../simulation/context.js";
+import { scaleReceivedSupport } from "../simulation/overtime.js";
 import type { CombatRuntimeUnit } from "../simulation/state.js";
 
 export interface HealRequest {
@@ -16,7 +17,10 @@ export interface HealResult {
 }
 
 export function heal(context: CombatContext, request: HealRequest): HealResult {
-  const requested = Math.max(0, Math.trunc(request.amount));
+  const requested = scaleReceivedSupport(
+    context,
+    Math.max(0, Math.trunc(request.amount)),
+  );
   if (!request.target.alive || requested === 0) {
     return {
       requested,
