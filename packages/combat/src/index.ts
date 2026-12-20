@@ -67,5 +67,14 @@ export {
   type AbilityDefinition,
 } from "./abilities/definitions.js";
 export { CombatAbilityError } from "./abilities/cast.js";
+export {
+  COMBAT_APPLICABLE_CONTENT_EFFECTS,
+  isCombatApplicableContentEffect,
+  type ContentAbilityCastInput,
+  type ContentAbilityEffect,
+  type ContentAbilityHandler,
+  type ContentAbilityResolution,
+  type ContentAbilityUnitView,
+} from "./abilities/content-handlers.js";
 
 export const COMBAT_PACKAGE_STATUS = "in_development" as const;

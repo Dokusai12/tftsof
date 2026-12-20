@@ -11,12 +11,11 @@ export function LobbyPanel(props: {
       <p className="tagline">{GAME_TAGLINE}</p>
       <p>
         Start a local eight-player match driven by the real engine. You play one seat. Seven
-        opponents use simple legal command play for this slice only — they are not the finished
-        strategic AI.
+        opponents use packages/ai strategic command play. This is not the finished game.
       </p>
       <p className="disclaimer">
         Board markers, lighting, and champion tokens are unfinished placeholder art, not production
-        visuals. The roster is an internal slice fixture, not the release content pack.
+        visuals. The live match loads the original Cinderwell roster pack when that pack validates.
       </p>
       <button type="button" className="primary" data-testid="start-match" onClick={props.onStart}>
         Start local match

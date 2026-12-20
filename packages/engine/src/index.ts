@@ -14,6 +14,12 @@ export { MATCH_ASSUMPTIONS, ASSUMPTION_STATUS } from "./assumptions.js";
 export { describeRound, type RoundDescriptor, type RoundKind } from "./rounds/schedule.js";
 export type { PendingCombat, CombatResolver } from "./combat/handoff.js";
 export {
+  buildMatchCombatConfig,
+  championAbilityCoverage,
+  contentHandlerCallableByCombat,
+  type ChampionAbilityCoverage,
+} from "./combat/ability-config.js";
+export {
   PLAYER_DAMAGE_VERIFICATION,
   STAGE_BASE_PLAYER_DAMAGE,
   matchPlayerDamage,

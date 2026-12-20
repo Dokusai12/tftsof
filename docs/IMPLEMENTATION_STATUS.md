@@ -11,15 +11,19 @@ Playable: local single-player shop, board, and simulated combat only. Not the fi
 - Headless eight-player match lifecycle, economy shops and shared pools, and deterministic combat simulation
 - Local client match screen driven by the real engine: start match, show live stage/gold/level/shop/bench/board/health, buy/sell/refresh/lock/XP/move through commands
 - Combat playback from stored simulated results
-- Placeholder opponents using simple legal commands, labelled as unfinished AI
+- Strategic AI opponents from packages/ai
+- Original roster pack in the local match when the pack loads
+- Combat ability simulator, with original handlers called only where combat can apply every emitted effect
+- Generated audio cues for shop and combat events
+- Match-ending stage player damage
 
 ## Stubs and unfinished
 
 - Rendering uses labelled placeholder hex tiles and unit markers
-- Internal slice fixture roster, not the release content pack
-- AI package still throws; slice opponents live in the client adapter
-- Items, augments, shared draft, opening-encounter choices, champion abilities
-- Audio playback, multiplayer host, replays UI, Playwright full-match e2e, match-batch simulation
+- Internal slice fixture remains the fallback if the roster pack fails to load
+- Roster handlers whose effects combat cannot apply
+- Items, augments, shared draft, opening-encounter choices, unlocks, PvE, loot
+- Multiplayer host, replays UI, Playwright full-match e2e, match-batch simulation
 
 ## Not started
 

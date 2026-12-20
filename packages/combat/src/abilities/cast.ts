@@ -20,6 +20,12 @@ import {
 import { createProjectile } from "../projectiles/create-projectile.js";
 import { findTargets } from "../targeting/find-targets.js";
 import {
+  isCombatApplicableContentEffect,
+  type ContentAbilityCastInput,
+  type ContentAbilityEffect,
+  type ContentAbilityHandler,
+} from "./content-handlers.js";
+import {
   BUILTIN_ABILITY_HANDLERS,
   isCastingDisabled,
   type AbilityDefinition,
@@ -216,6 +222,206 @@ function executeEffect(
   }
 }
 
+function starLevelOf(unit: CombatRuntimeUnit): 1 | 2 | 3 {
+  if (unit.starLevel >= 3) {
+    return 3;
+  }
+  if (unit.starLevel >= 2) {
+    return 2;
+  }
+  return 1;
+}
+
+function contentCastInput(
+  context: CombatContext,
+  caster: CombatRuntimeUnit,
+): ContentAbilityCastInput {
+  return {
+    casterInstanceId: caster.instanceId,
+    starLevel: starLevelOf(caster),
+    units: context.units.map((unit) => ({
+      instanceId: unit.instanceId,
+      team: unit.team === caster.team ? "ally" : "enemy",
+      currentHealth: unit.health,
+      maxHealth: unit.maxHealth,
+      hexQ: unit.hex.q,
+      hexR: unit.hex.r,
+      attackDamage: unit.attackDamage,
+      armor: unit.armor,
+      alive: unit.alive,
+    })),
+  };
+}
+
+function livingTarget(context: CombatContext, targetId: string): CombatRuntimeUnit | undefined {
+  const target = context.units.find((candidate) => candidate.instanceId === targetId);
+  if (target === undefined || !target.alive) {
+    return undefined;
+  }
+  return target;
+}
+
+function executeContentEffect(
+  context: CombatContext,
+  source: CombatRuntimeUnit,
+  effect: ContentAbilityEffect,
+): void {
+  if (context.recursionDepth > ABILITY_RECURSION_LIMIT.value) {
+    throw new CombatAbilityError("Ability effect recursion limit exceeded.");
+  }
+  if (!isCombatApplicableContentEffect(effect.kind)) {
+    throw new CombatAbilityError(
+      `Content ability effect '${effect.kind}' is not applied by combat. The handler was not substituted with a generic effect.`,
+    );
+  }
+
+  switch (effect.kind) {
+    case "damage": {
+      if (!("targetId" in effect) || typeof effect.targetId !== "string" || typeof effect.amount !== "number") {
+        throw new CombatAbilityError("Content damage effect is missing a target or amount.");
+      }
+      const target = livingTarget(context, effect.targetId);
+      if (target === undefined) {
+        return;
+      }
+      const damageType =
+        effect.damageType === "physical" || effect.damageType === "magic" || effect.damageType === "true"
+          ? effect.damageType
+          : "physical";
+      dealDamage(context, {
+        sourceId: source.instanceId,
+        target,
+        rawDamage: effect.amount,
+        damageType,
+      });
+      return;
+    }
+    case "heal": {
+      if (!("targetId" in effect) || typeof effect.targetId !== "string" || typeof effect.amount !== "number") {
+        throw new CombatAbilityError("Content heal effect is missing a target or amount.");
+      }
+      const target = livingTarget(context, effect.targetId);
+      if (target === undefined) {
+        return;
+      }
+      heal(context, { sourceId: source.instanceId, target, amount: effect.amount });
+      return;
+    }
+    case "shield": {
+      if (!("targetId" in effect) || typeof effect.targetId !== "string" || typeof effect.amount !== "number") {
+        throw new CombatAbilityError("Content shield effect is missing a target or amount.");
+      }
+      const target = livingTarget(context, effect.targetId);
+      if (target === undefined) {
+        return;
+      }
+      applyShield(context, {
+        sourceId: source.instanceId,
+        target,
+        amount: effect.amount,
+        durationTicks: typeof effect.durationTicks === "number" ? effect.durationTicks : undefined,
+      });
+      return;
+    }
+    case "stun": {
+      if (!("targetId" in effect) || typeof effect.targetId !== "string" || typeof effect.durationTicks !== "number") {
+        throw new CombatAbilityError("Content stun effect is missing a target or duration.");
+      }
+      const target = livingTarget(context, effect.targetId);
+      if (target === undefined) {
+        return;
+      }
+      applyStatus(context, {
+        sourceId: source.instanceId,
+        target,
+        kind: "stun",
+        durationTicks: effect.durationTicks,
+      });
+      return;
+    }
+    case "summon": {
+      const count = "count" in effect && typeof effect.count === "number" ? Math.max(1, Math.trunc(effect.count)) : 1;
+      const championId = "summonId" in effect && typeof effect.summonId === "string" ? effect.summonId : undefined;
+      for (let index = 0; index < count; index += 1) {
+        summonUnit(context, {
+          source,
+          championId,
+        });
+      }
+      return;
+    }
+    case "dash": {
+      if (!("destQ" in effect) || typeof effect.destQ !== "number" || typeof effect.destR !== "number") {
+        throw new CombatAbilityError("Content dash effect is missing a destination.");
+      }
+      teleportTo(context, source, { q: effect.destQ, r: effect.destR });
+      return;
+    }
+    case "knockback": {
+      if (!("targetId" in effect) || typeof effect.targetId !== "string") {
+        throw new CombatAbilityError("Content knockback effect is missing a target.");
+      }
+      const target = livingTarget(context, effect.targetId);
+      if (target === undefined) {
+        return;
+      }
+      const hexes = "hexes" in effect && typeof effect.hexes === "number" ? effect.hexes : 1;
+      knockbackFrom(context, target, source.hex, hexes);
+      return;
+    }
+    case "untargetable": {
+      if (!("targetId" in effect) || typeof effect.targetId !== "string" || typeof effect.durationTicks !== "number") {
+        throw new CombatAbilityError("Content untargetable effect is missing a target or duration.");
+      }
+      const target = livingTarget(context, effect.targetId);
+      if (target === undefined) {
+        return;
+      }
+      applyStatus(context, {
+        sourceId: source.instanceId,
+        target,
+        kind: "untargetable",
+        durationTicks: effect.durationTicks,
+      });
+      return;
+    }
+    default: {
+      throw new CombatAbilityError(`Unsupported content ability effect '${effect.kind}'.`);
+    }
+  }
+}
+
+function tryCastContentAbility(
+  context: CombatContext,
+  unit: CombatRuntimeUnit,
+  target: CombatRuntimeUnit,
+  handler: ContentAbilityHandler,
+): boolean {
+  if (hexDistance(unit.hex, target.hex) > unit.attackRange) {
+    return false;
+  }
+
+  spendManaForCast(context, unit);
+  context.events.push({
+    type: "ability_cast",
+    tick: context.tick,
+    unitId: unit.instanceId,
+    targetId: target.instanceId,
+    handlerId: unit.abilityHandlerId,
+  });
+
+  context.recursionDepth += 1;
+  const resolution = handler(contentCastInput(context, unit));
+  for (const effect of resolution.effects) {
+    if (!unit.alive) {
+      break;
+    }
+    executeContentEffect(context, unit, effect);
+  }
+  context.recursionDepth -= 1;
+  return true;
+}
+
 export function tryCastAbility(
   context: CombatContext,
   unit: CombatRuntimeUnit,
@@ -229,6 +435,11 @@ export function tryCastAbility(
   const target = context.units.find((candidate) => candidate.instanceId === unit.targetId);
   if (target === undefined || !target.alive) {
     return false;
+  }
+
+  const contentHandler = context.config?.contentAbilityHandlers?.[unit.abilityHandlerId];
+  if (contentHandler !== undefined) {
+    return tryCastContentAbility(context, unit, target, contentHandler);
   }
 
   const definition = resolveAbilityDefinition(context, unit.abilityHandlerId);

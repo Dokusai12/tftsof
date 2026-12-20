@@ -367,10 +367,23 @@ export function simulateCombat(
   rawConfig?: CombatSimulationConfig,
 ): CombatResult {
   const input = combatInputSchema.parse(rawInput);
-  const config =
+  const parsedConfig =
     rawConfig === undefined
       ? undefined
-      : combatSimulationConfigSchema.parse(rawConfig);
+      : combatSimulationConfigSchema.parse({
+          unitStats: rawConfig.unitStats,
+          tickCap: rawConfig.tickCap,
+          abilityHandlers: rawConfig.abilityHandlers,
+          overtimeStartTick: rawConfig.overtimeStartTick,
+        });
+  const config =
+    parsedConfig === undefined
+      ? rawConfig?.contentAbilityHandlers === undefined
+        ? undefined
+        : { contentAbilityHandlers: rawConfig.contentAbilityHandlers }
+      : rawConfig?.contentAbilityHandlers === undefined
+        ? parsedConfig
+        : { ...parsedConfig, contentAbilityHandlers: rawConfig.contentAbilityHandlers };
 
   const tickCap = config?.tickCap ?? COMBAT_TICK_CAP.value;
   const rng = createCombatRng(input.seed);

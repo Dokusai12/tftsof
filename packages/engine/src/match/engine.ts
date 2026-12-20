@@ -1,5 +1,5 @@
 import type { ChampionDefinition, ContentPack } from "@cinderwell/content";
-import { simulateCombat, type CombatResult } from "@cinderwell/combat";
+import { simulateCombat, type CombatInput, type CombatResult } from "@cinderwell/combat";
 import {
   CINDERWELL_ECONOMY_TABLES,
   buyExperience,
@@ -53,6 +53,7 @@ import {
   type PendingCombat,
 } from "../combat/handoff.js";
 import { playerDamageFromCombatResult } from "../combat/player-damage.js";
+import { buildMatchCombatConfig } from "../combat/ability-config.js";
 import { COMMAND_REASONS } from "../commands/reasons.js";
 import {
   INTERNAL_SLICE_BASE_STATS,
@@ -481,7 +482,9 @@ export class MatchEngine {
     throw new Error(COMMAND_REASONS.predeterminedCombat);
   }
 
-  resolvePendingCombats(resolver: CombatResolver = (input) => simulateCombat(input)): void {
+  resolvePendingCombats(
+    resolver: CombatResolver = (input) => this.simulateMatchCombat(input),
+  ): void {
     if (this.match.phase !== "combat" && this.match.phase !== "initial_pve") {
       throw new Error("Pending combats can only be resolved during combat.");
     }
@@ -500,7 +503,7 @@ export class MatchEngine {
   }
 
   tryResolveWithCombatPackage(): boolean {
-    this.resolvePendingCombats((input) => simulateCombat(input));
+    this.resolvePendingCombats((input) => this.simulateMatchCombat(input));
     return true;
   }
 
@@ -986,7 +989,7 @@ export class MatchEngine {
         return;
       case "combat":
       case "initial_pve":
-        this.resolvePendingCombats((input) => simulateCombat(input));
+        this.resolvePendingCombats((input) => this.simulateMatchCombat(input));
         return;
       case "combat_resolution":
         this.applyCombatResolution();
@@ -1050,6 +1053,11 @@ export class MatchEngine {
       return "shared_draft";
     }
     return "planning";
+  }
+
+  private simulateMatchCombat(input: CombatInput): CombatResult {
+    const config = buildMatchCombatConfig(input, this.session.champions);
+    return config === undefined ? simulateCombat(input) : simulateCombat(input, config);
   }
 
   private lookupStats(championId: ChampionId): ChampionCombatStats {

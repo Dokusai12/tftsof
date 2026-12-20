@@ -8,8 +8,8 @@ export function StandingsPanel(props: {
     <aside className="standings" data-testid="standings">
       <p className="eyebrow">Standings</p>
       <p className="disclaimer">
-        Seven opponents use simple legal command play for this slice only. They are not the finished
-        strategic AI.
+        Seven opponents use packages/ai strategic command play. This is not the finished full-game
+        AI.
       </p>
       <ul>
         {props.standings.map((player) => (

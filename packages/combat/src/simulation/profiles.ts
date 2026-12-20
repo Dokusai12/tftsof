@@ -5,6 +5,7 @@ import {
   abilityDefinitionSchema,
   type AbilityDefinition,
 } from "../abilities/definitions.js";
+import type { ContentAbilityHandler } from "../abilities/content-handlers.js";
 import {
   ATTACK_WINDUP,
   CRITICAL_STRIKE,
@@ -82,6 +83,11 @@ export interface CombatSimulationConfig {
   readonly tickCap?: number | undefined;
   readonly abilityHandlers?: Readonly<Record<string, AbilityDefinition>> | undefined;
   readonly overtimeStartTick?: number | undefined;
+  /**
+   * Function handlers are not part of the JSON schema. simulateCombat keeps
+   * them after parsing the serializable config fields.
+   */
+  readonly contentAbilityHandlers?: Readonly<Record<string, ContentAbilityHandler>> | undefined;
 }
 
 export const combatSimulationConfigSchema = z.strictObject({

@@ -1,13 +1,9 @@
-import {
-  INTERNAL_SLICE_PACK,
-  INTERNAL_SLICE_PACK_ID,
-  createMatchEngine,
-  type MatchEngine,
-} from "@cinderwell/engine";
+import { createMatchEngine, type MatchEngine } from "@cinderwell/engine";
 import type { CommandAck, MatchState, PlayerCommand } from "@cinderwell/protocol";
 
+import { playStrategicOpponents, STRATEGIC_AI_LABEL } from "./ai-opponents.js";
 import { createCombatPlayback, findHumanCombat, type CombatPlayback } from "./combat-playback.js";
-import { playSimpleLegalOpponents, PLACEHOLDER_OPPONENT_LABEL } from "./simple-opponents.js";
+import { loadLocalMatchContent, type LocalMatchContent } from "./roster-content.js";
 
 export const HUMAN_PLAYER_ID = "p1";
 
@@ -24,22 +20,27 @@ export class LocalMatchHost {
   private engine: MatchEngine | null = null;
   private readonly sequences = new Map<string, number>();
   private commandCounter = 0;
+  private seed = "cinderwell-local-slice";
+  content: LocalMatchContent = loadLocalMatchContent();
   lastError: string | null = null;
 
   start(seed = `local-${Date.now()}`): MatchState {
+    this.content = loadLocalMatchContent();
+    this.seed = seed;
     this.engine = createMatchEngine({
       seed,
-      contentPackId: INTERNAL_SLICE_PACK_ID,
-      contentPack: INTERNAL_SLICE_PACK,
+      contentPackId: this.content.packId,
+      contentPack: this.content.pack,
+      combatStatsByChampionId: this.content.combatStatsByChampionId,
       players: [
         { playerId: "p1", displayName: "You", controller: "human" },
-        { playerId: "p2", displayName: "Placeholder 2", controller: "ai" },
-        { playerId: "p3", displayName: "Placeholder 3", controller: "ai" },
-        { playerId: "p4", displayName: "Placeholder 4", controller: "ai" },
-        { playerId: "p5", displayName: "Placeholder 5", controller: "ai" },
-        { playerId: "p6", displayName: "Placeholder 6", controller: "ai" },
-        { playerId: "p7", displayName: "Placeholder 7", controller: "ai" },
-        { playerId: "p8", displayName: "Placeholder 8", controller: "ai" },
+        { playerId: "p2", displayName: "AI 2", controller: "ai" },
+        { playerId: "p3", displayName: "AI 3", controller: "ai" },
+        { playerId: "p4", displayName: "AI 4", controller: "ai" },
+        { playerId: "p5", displayName: "AI 5", controller: "ai" },
+        { playerId: "p6", displayName: "AI 6", controller: "ai" },
+        { playerId: "p7", displayName: "AI 7", controller: "ai" },
+        { playerId: "p8", displayName: "AI 8", controller: "ai" },
       ],
     });
     this.sequences.clear();
@@ -70,9 +71,14 @@ export class LocalMatchHost {
       this.lastError = "Fight is only available during planning.";
       return { snapshot: engine.getState(), playback: null, summary: this.lastError };
     }
-    playSimpleLegalOpponents(
+    playStrategicOpponents(
       engine,
       HUMAN_PLAYER_ID,
+      this.seed,
+      {
+        champions: this.content.pack.champions,
+        combatStatsByChampionId: this.content.combatStatsByChampionId,
+      },
       (playerId) => this.sequences.get(playerId) ?? 0,
       (playerId, command) => this.issue(playerId, command).accepted,
     );
@@ -82,7 +88,9 @@ export class LocalMatchHost {
       if (player.eliminated || player.playerId === HUMAN_PLAYER_ID) {
         continue;
       }
-      this.issue(player.playerId, { type: "ready" });
+      if (!player.ready) {
+        this.issue(player.playerId, { type: "ready" });
+      }
     }
     const humanReady = this.issue(HUMAN_PLAYER_ID, { type: "ready" });
     if (!humanReady.accepted) {
@@ -100,7 +108,7 @@ export class LocalMatchHost {
   }
 
   opponentDisclaimer(): string {
-    return PLACEHOLDER_OPPONENT_LABEL;
+    return STRATEGIC_AI_LABEL;
   }
 
   private issue(playerId: string, command: object): CommandAck {
