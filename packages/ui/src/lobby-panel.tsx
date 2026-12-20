@@ -16,8 +16,9 @@ export function LobbyPanel(props: {
       </p>
       <p className="disclaimer">
         The arena uses original stylized Cinderwell presentation. Hex tiles, lighting, and champion
-        silhouettes are in-development proxies, not finished production art. The roster is an
-        internal slice fixture, not the release content pack.
+        figures are unfinished stylized silhouettes, not finished production art. The unmapped kiln
+        token remains an unfinished proxy. The roster is an internal slice fixture, not the release
+        content pack.
       </p>
       <button type="button" className="primary" data-testid="start-match" onClick={props.onStart}>
         Start local match

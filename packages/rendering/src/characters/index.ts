@@ -7,4 +7,4 @@ export {
   rosterSilhouetteCount,
 } from "./silhouette-catalog.js";
 export { TRAIT_PALETTES } from "./palettes.js";
-export const CHARACTERS_STATUS = "silhouette_proxies" as const;
+export const CHARACTERS_STATUS = "stylized_silhouettes_unfinished" as const;

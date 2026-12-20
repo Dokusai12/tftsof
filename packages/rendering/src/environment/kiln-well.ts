@@ -64,10 +64,10 @@ export function createKilnWellEnvironment(columns: number, rows: number): KilnWe
 
   const lanterns: PointLight[] = [];
   const towerOffsets: Array<readonly [number, number]> = [
-    [-9.5, -7.5],
-    [9.8, -7.2],
-    [-10.2, 9.4],
-    [10.4, 9.1],
+    [-13.2, -10.4],
+    [13.4, -10.1],
+    [-12.4, 11.2],
+    [12.6, 11.0],
   ];
   for (const [ox, oz] of towerOffsets) {
     const x = centroid.x + ox;
@@ -93,8 +93,8 @@ export function createKilnWellEnvironment(columns: number, rows: number): KilnWe
 
   for (let i = 0; i < 8; i += 1) {
     const angle = (i / 8) * Math.PI * 2 + 0.2;
-    const x = centroid.x + Math.cos(angle) * 11.6;
-    const z = centroid.z + Math.sin(angle) * 11.6;
+    const x = centroid.x + Math.cos(angle) * 13.4;
+    const z = centroid.z + Math.sin(angle) * 13.4;
     const pillar = new Mesh(new CylinderGeometry(0.22, 0.28, 1.6, 7), rim);
     pillar.position.set(x, 0.7, z);
     pillar.castShadow = true;
