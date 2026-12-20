@@ -99,5 +99,6 @@ describe("presentation snapshots stay out of gameplay", () => {
     expect(CAMERA_MIN_DISTANCE).toBeGreaterThan(6);
     expect(CAMERA_MAX_DISTANCE).toBeLessThan(24);
     expect(CAMERA_MAX_DISTANCE).toBeGreaterThan(CAMERA_MIN_DISTANCE);
+    expect(benchHex(0).q).toBeGreaterThan(benchHex(8).q);
   });
 });

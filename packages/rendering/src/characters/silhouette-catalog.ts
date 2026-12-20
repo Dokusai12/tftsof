@@ -148,7 +148,7 @@ function recipe(
   palette: TraitPaletteId,
   accessory: SilhouetteAccessory,
 ): SilhouetteRecipe {
-  const scale = cost >= 7 ? 1.85 : cost >= 5 ? 1.58 : cost >= 4 ? 1.48 : cost >= 3 ? 1.4 : cost >= 2 ? 1.34 : 1.28;
+  const scale = cost >= 7 ? 2.15 : cost >= 5 ? 1.92 : cost >= 4 ? 1.82 : cost >= 3 ? 1.74 : cost >= 2 ? 1.68 : 1.62;
   return { championId, name, cost, archetype, palette, accessory, scale, finishedArt: false };
 }
 

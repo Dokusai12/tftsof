@@ -31,8 +31,8 @@ export class ArenaCamera {
     const rows = state.mode === "combat" ? state.combatRows : state.planningRows;
     const centroid = boardCentroid(state.columns, rows);
     const benchBias = state.mode === "planning" ? -1.55 : 0.2;
-    this.focus.set(centroid.x, 0.35, centroid.z + benchBias);
-    this.distance = state.mode === "combat" ? 17.4 : 16.2;
+    this.focus.set(centroid.x, 0.45, centroid.z + benchBias);
+    this.distance = state.mode === "combat" ? 15.2 : 14.4;
     this.apply();
   }
 

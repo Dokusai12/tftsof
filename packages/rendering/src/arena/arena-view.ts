@@ -204,7 +204,7 @@ export class ArenaView {
         this.root.add(record.root);
       }
       const world = axialToWorldSafe(unit.hex);
-      const baseY = (unit.alive ? 0.16 : 0.04) + (unit.side === "bench" ? 0.08 : 0);
+      const baseY = (unit.alive ? 0.2 : 0.04) + (unit.side === "bench" ? 0.08 : 0);
       record.root.position.set(world.x, baseY, world.z);
       record.root.userData.baseY = baseY;
       record.root.rotation.y = unit.side === "enemy" ? Math.PI : 0;
