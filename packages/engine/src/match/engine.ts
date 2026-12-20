@@ -1,15 +1,31 @@
 import type { ChampionDefinition, ContentPack } from "@cinderwell/content";
+import {
+  CINDERWELL_LOOT_TABLE,
+  CINDERWELL_OPENING_ENCOUNTERS,
+  CINDERWELL_PVE_COMBAT_STATS,
+  CINDERWELL_ROSTER_COMBAT_STATS,
+  CINDERWELL_ROSTER_PACK_ID,
+  CINDERWELL_SET_QUESTS,
+  CINDERWELL_UNIQUE_TRAIT_IDS,
+  CINDERWELL_UNLOCK_QUESTS,
+} from "@cinderwell/content";
 import { simulateCombat, type CombatResult } from "@cinderwell/combat";
 import {
   CINDERWELL_ECONOMY_TABLES,
+  applyExperience,
   buyExperience,
   buyShopOffer,
   computeRoundIncome,
   createSharedPool,
+  grantFreeRerolls,
+  computeBuyCost,
+  grantGold,
   grantPassiveExperience,
   refreshShop,
   releaseEliminatedPlayer,
+  remainingCopies,
   rerollShop,
+  returnPoolCopies,
   sellOwnedUnit,
   setShopLock,
   takePoolCopies,
@@ -80,6 +96,24 @@ import { createSeededRng, restoreSeededRng, shuffleInPlace, type SeededRng } fro
 import type { ReplayRecord } from "../replay/types.js";
 import { describeRound, type RoundKind } from "../rounds/schedule.js";
 import {
+  buildSharedDraft,
+  releasedDraftPlayers,
+} from "../progression/draft.js";
+import {
+  fieldsTrait,
+  unlocksReady,
+  withCounter,
+  withSetCounter,
+} from "../progression/evaluate.js";
+import { describePveEncounter, snapshotPveEncounter } from "../progression/pve.js";
+import {
+  emptyPlayerProgression,
+  type OpeningEncounterSession,
+  type PlayerProgressionState,
+  type ProgressionSnapshot,
+  type SharedDraftSession,
+} from "../progression/types.js";
+import {
   ENGINE_SAVE_VERSION,
   type CreateMatchRequest,
   type EngineAction,
@@ -106,6 +140,10 @@ interface MutableSession {
   openingEncounterResolved: boolean;
   champions: readonly ChampionDefinition[];
   combatStatsByChampionId: Readonly<Record<string, ChampionCombatStats>>;
+  progressionByPlayer: Map<string, PlayerProgressionState>;
+  openingEncounter: OpeningEncounterSession | null;
+  sharedDraft: SharedDraftSession | null;
+  pveEncounterId: string | null;
 }
 
 interface ResolvedRoster {
@@ -137,6 +175,7 @@ function resolveRoster(request: CreateMatchRequest): ResolvedRoster {
       combatStatsByChampionId: {
         ...INTERNAL_SLICE_BASE_STATS,
         [INTERNAL_SLICE_PVE_DUMMY.championId]: INTERNAL_SLICE_PVE_DUMMY.stats,
+        ...CINDERWELL_PVE_COMBAT_STATS,
       },
     };
   }
@@ -148,7 +187,9 @@ function resolveRoster(request: CreateMatchRequest): ResolvedRoster {
           ...INTERNAL_SLICE_BASE_STATS,
           [INTERNAL_SLICE_PVE_DUMMY.championId]: INTERNAL_SLICE_PVE_DUMMY.stats,
         }
-      : undefined);
+      : request.contentPack.packId === CINDERWELL_ROSTER_PACK_ID
+        ? CINDERWELL_ROSTER_COMBAT_STATS
+        : undefined);
   if (stats === undefined) {
     throw new Error("Combat stats are required for every champion in the loaded pack.");
   }
@@ -161,7 +202,7 @@ function resolveRoster(request: CreateMatchRequest): ResolvedRoster {
   return {
     pack: request.contentPack,
     champions: request.contentPack.champions,
-    combatStatsByChampionId: stats,
+    combatStatsByChampionId: { ...stats, ...CINDERWELL_PVE_COMBAT_STATS },
   };
 }
 
@@ -262,7 +303,16 @@ export class MatchEngine {
       roundKind: round.kind,
       openingEncounterResolved: false,
       champions: roster.champions,
-      combatStatsByChampionId: roster.combatStatsByChampionId,
+      combatStatsByChampionId: {
+        ...roster.combatStatsByChampionId,
+        ...CINDERWELL_PVE_COMBAT_STATS,
+      },
+      progressionByPlayer: new Map(
+        playerStates.map((player) => [player.playerId, emptyPlayerProgression()]),
+      ),
+      openingEncounter: null,
+      sharedDraft: null,
+      pveEncounterId: null,
     };
 
     const engine = new MatchEngine(matchStateSchema.parse(match), session, request.contentPackId);
@@ -305,7 +355,19 @@ export class MatchEngine {
       roundKind: save.session.roundKind,
       openingEncounterResolved: save.session.openingEncounterResolved,
       champions: roster.champions,
-      combatStatsByChampionId: roster.combatStatsByChampionId,
+      combatStatsByChampionId: {
+        ...roster.combatStatsByChampionId,
+        ...CINDERWELL_PVE_COMBAT_STATS,
+      },
+      progressionByPlayer: new Map(
+        match.players.map((player) => [
+          player.playerId,
+          save.session.progressionByPlayer?.[player.playerId] ?? emptyPlayerProgression(),
+        ]),
+      ),
+      openingEncounter: save.session.openingEncounter ?? null,
+      sharedDraft: save.session.sharedDraft ?? null,
+      pveEncounterId: save.session.pveEncounterId ?? null,
     };
     return new MatchEngine(match, session, save.contentPackId);
   }
@@ -323,7 +385,23 @@ export class MatchEngine {
   }
 
   hashState(): string {
-    return hashCanonical(this.match);
+    return hashCanonical({
+      match: this.match,
+      progression: this.getProgressionSnapshot(),
+    });
+  }
+
+  getProgressionSnapshot(): ProgressionSnapshot {
+    const players: Record<string, PlayerProgressionState> = {};
+    for (const [playerId, state] of this.session.progressionByPlayer) {
+      players[playerId] = cloneJson(state);
+    }
+    return {
+      openingEncounter: this.session.openingEncounter === null ? null : cloneJson(this.session.openingEncounter),
+      sharedDraft: this.session.sharedDraft === null ? null : cloneJson(this.session.sharedDraft),
+      players,
+      pveEncounterId: this.session.pveEncounterId,
+    };
   }
 
   isBlocked(): boolean {
@@ -335,6 +413,16 @@ export class MatchEngine {
     }
     if (this.match.phase === "planning") {
       return livingPlayers(this.match).some((player) => !player.ready);
+    }
+    if (this.match.phase === "opening_encounter") {
+      return livingPlayers(this.match).some(
+        (player) => this.progressionFor(player.playerId).openingChoiceId === null,
+      );
+    }
+    if (this.match.phase === "shared_draft") {
+      return livingPlayers(this.match).some(
+        (player) => this.progressionFor(player.playerId).draftOfferIndex === null,
+      );
     }
     return false;
   }
@@ -436,7 +524,9 @@ export class MatchEngine {
       payload: { playerId: command.playerId, commandType: command.type },
     });
     this.match = matchStateSchema.parse(this.match);
+    this.evaluateProgression();
     this.maybeAutoAdvanceFromReady();
+    this.maybeAutoAdvanceFromInteractive();
     return {
       commandId: command.commandId,
       sequence: command.sequence,
@@ -470,10 +560,18 @@ export class MatchEngine {
     if (this.match.phase !== "opening_encounter") {
       throw new Error("skipOpeningEncounter is only legal in opening_encounter.");
     }
-    this.session.openingEncounterResolved = true;
     this.session.actions.push({ kind: "skip_opening_encounter" });
-    this.transitionTo("income");
-    this.runAutomaticPhases();
+    this.applyDefaultOpeningChoices();
+    this.finishOpeningEncounter();
+  }
+
+  skipSharedDraft(): void {
+    if (this.match.phase !== "shared_draft") {
+      throw new Error("skipSharedDraft is only legal in shared_draft.");
+    }
+    this.session.actions.push({ kind: "skip_shared_draft" });
+    this.applyDefaultDraftPicks();
+    this.finishSharedDraft();
   }
 
   submitCombatResult(_combatId: string, _rawResult: unknown): void {
@@ -605,6 +703,11 @@ export class MatchEngine {
       shopRollCounter: this.session.shopRollCounter,
       champions: this.session.champions.map((champion) => cloneJson(champion)),
       combatStatsByChampionId: cloneJson(this.session.combatStatsByChampionId),
+      progressionByPlayer: this.getProgressionSnapshot().players,
+      openingEncounter:
+        this.session.openingEncounter === null ? null : cloneJson(this.session.openingEncounter),
+      sharedDraft: this.session.sharedDraft === null ? null : cloneJson(this.session.sharedDraft),
+      pveEncounterId: this.session.pveEncounterId,
     };
   }
 
@@ -691,12 +794,12 @@ export class MatchEngine {
         if (this.match.phase !== "shared_draft") {
           return COMMAND_REASONS.wrongPhase;
         }
-        return COMMAND_REASONS.noDraftOffer;
+        return this.validateDraftPick(player, command.offerIndex);
       case "choose_encounter_option":
         if (this.match.phase !== "opening_encounter") {
           return COMMAND_REASONS.wrongPhase;
         }
-        return COMMAND_REASONS.noEncounterOption;
+        return this.validateEncounterOption(player, command.optionId);
     }
   }
 
@@ -793,6 +896,12 @@ export class MatchEngine {
       case "refresh_shop":
         this.rerollPlayerShop(player);
         return;
+      case "choose_encounter_option":
+        this.chooseEncounterOption(player, command.optionId);
+        return;
+      case "draft_pick":
+        this.applyDraftPick(player, command.offerIndex);
+        return;
       default:
         throw new Error(`Validated command '${command.type}' has no apply path.`);
     }
@@ -817,6 +926,12 @@ export class MatchEngine {
       ...replacePlayer(this.match, rolled.value.player),
       sharedPool: rolled.value.pool,
     };
+    this.applyShopGuarantee(player.playerId);
+    const current = this.progressionFor(player.playerId);
+    this.session.progressionByPlayer.set(player.playerId, {
+      ...current,
+      planningRerolls: current.planningRerolls + 1,
+    });
   }
 
   private buyUnit(player: PlayerState, shopSlotIndex: number): void {
@@ -915,11 +1030,19 @@ export class MatchEngine {
   }
 
   private canManageUnits(): boolean {
-    return this.match.phase === "planning" || this.match.phase === "shop_refresh";
+    return (
+      this.match.phase === "planning" ||
+      this.match.phase === "shop_refresh" ||
+      this.match.phase === "shared_draft"
+    );
   }
 
   private canUseShop(): boolean {
-    return this.match.phase === "planning" || this.match.phase === "shop_refresh";
+    return (
+      this.match.phase === "planning" ||
+      this.match.phase === "shop_refresh" ||
+      this.match.phase === "shared_draft"
+    );
   }
 
   private maybeAutoAdvanceFromReady(): void {
@@ -966,8 +1089,6 @@ export class MatchEngine {
         this.transitionTo("opening_encounter");
         return;
       case "opening_encounter":
-        this.session.openingEncounterResolved = true;
-        this.transitionTo("income");
         return;
       case "shop_refresh":
         this.refreshLivingShops();
@@ -977,7 +1098,6 @@ export class MatchEngine {
         this.transitionTo("planning");
         return;
       case "shared_draft":
-        this.transitionTo("planning");
         return;
       case "pvp_matchmaking":
         this.preparePvpCombats();
@@ -992,14 +1112,17 @@ export class MatchEngine {
         this.transitionTo(this.session.roundKind === "pve" ? "loot" : "income");
         return;
       case "loot":
+        this.applyPveLoot();
         this.transitionTo("income");
         return;
       case "income":
         this.applyIncome();
+        this.evaluateProgression();
         this.transitionTo("experience");
         return;
       case "experience":
         this.applyPassiveExperience();
+        this.evaluateProgression();
         this.transitionTo("elimination");
         return;
       case "elimination":
@@ -1039,6 +1162,9 @@ export class MatchEngine {
       return refreshed.value.player;
     });
     this.match = { ...this.match, players, sharedPool: pool };
+    for (const player of livingPlayers(this.match)) {
+      this.applyShopGuarantee(player.playerId);
+    }
   }
 
   private nextPhaseAfterShopRefresh(): MatchPhase {
@@ -1110,6 +1236,12 @@ export class MatchEngine {
     );
     this.session.pendingCombats = pending;
     this.session.submittedCombats = new Map();
+    const encounter = describePveEncounter(
+      this.match.clock.stageLabel,
+      Math.floor(this.match.clock.roundIndex / 7) + 1,
+      (this.match.clock.roundIndex % 7) + 1,
+    );
+    this.session.pveEncounterId = encounter.id;
     for (const combat of pending) {
       this.emit({
         type: "combat_started",
@@ -1135,18 +1267,15 @@ export class MatchEngine {
       kind === "pve"
         ? {
             playerId: defenderId,
-            units: [
-              {
-                instanceId: asUnitInstanceId(
-                  `pve-${this.match.clock.roundIndex}-${sanitizeIdFragment(attackerId)}`,
-                ),
-                championId: INTERNAL_SLICE_PVE_DUMMY.championId,
-                starLevel: 1,
-                hex: { q: 3, r: 3 },
-                itemIds: [],
-                stats: INTERNAL_SLICE_PVE_DUMMY.stats,
-              },
-            ],
+            units: snapshotPveEncounter(
+              describePveEncounter(
+                this.match.clock.stageLabel,
+                Math.floor(this.match.clock.roundIndex / 7) + 1,
+                (this.match.clock.roundIndex % 7) + 1,
+              ),
+              this.match.clock.roundIndex,
+              sanitizeIdFragment(attackerId),
+            ),
           }
         : snapshotBoard(
             {
@@ -1208,6 +1337,7 @@ export class MatchEngine {
     }
     this.session.pendingCombats = [];
     this.session.submittedCombats = new Map();
+    this.evaluateProgression();
   }
 
   private applyOneCombat(pending: PendingCombat, result: CombatResult): void {
@@ -1229,6 +1359,7 @@ export class MatchEngine {
           },
         ],
       });
+      this.recordCombatProgress(pending.attackerId, won, damageTaken, 0);
       return;
     }
 
@@ -1254,6 +1385,7 @@ export class MatchEngine {
           },
         ],
       });
+      this.recordCombatProgress(pending.attackerId, attackerWon, damageTaken, attackerWon ? result.playerDamage : 0);
       return;
     }
 
@@ -1296,6 +1428,18 @@ export class MatchEngine {
         },
       ],
     });
+    this.recordCombatProgress(
+      attacker.playerId,
+      attackerWon,
+      attackerDamage,
+      attackerWon ? result.playerDamage : 0,
+    );
+    this.recordCombatProgress(
+      defender.playerId,
+      defenderWon,
+      defenderDamage,
+      defenderWon ? result.playerDamage : 0,
+    );
   }
 
   private applyIncome(): void {
@@ -1313,6 +1457,7 @@ export class MatchEngine {
           outcome,
           streak: player.streak,
         });
+        this.recordInterestProgress(player, income.interest);
         return { ...player, gold: player.gold + income.totalKnown };
       }),
     };
@@ -1450,19 +1595,16 @@ export class MatchEngine {
         ...this.match,
         players: this.match.players.map((player) => ({ ...player, ready: player.eliminated })),
       };
+      for (const player of this.match.players) {
+        const current = this.progressionFor(player.playerId);
+        this.session.progressionByPlayer.set(player.playerId, { ...current, planningRerolls: 0 });
+      }
     }
     if (phase === "opening_encounter") {
-      this.session.openingEncounterResolved = false;
-      this.match = {
-        ...this.match,
-        players: this.match.players.map((player) => ({
-          ...player,
-          encounterState: {
-            ...player.encounterState,
-            encounterId: asEncounterId("cinderwell-opening-placeholder"),
-          },
-        })),
-      };
+      this.beginOpeningEncounter();
+    }
+    if (phase === "shared_draft") {
+      this.beginSharedDraft();
     }
     if (phase === "combat" || phase === "initial_pve") {
       if (this.session.roundKind === "pve") {
@@ -1483,6 +1625,619 @@ export class MatchEngine {
       throw new Error(`Unknown player '${playerId}'.`);
     }
     return player;
+  }
+
+  private progressionFor(playerId: PlayerId | string): PlayerProgressionState {
+    const current = this.session.progressionByPlayer.get(playerId);
+    if (current !== undefined) {
+      return current;
+    }
+    const created = emptyPlayerProgression();
+    this.session.progressionByPlayer.set(playerId, created);
+    return created;
+  }
+
+  private beginOpeningEncounter(): void {
+    this.session.openingEncounterResolved = false;
+    const rng = this.session.rng.fork(`opening-${this.match.seed}`);
+    const encounter =
+      CINDERWELL_OPENING_ENCOUNTERS[rng.nextInt(CINDERWELL_OPENING_ENCOUNTERS.length)];
+    if (encounter === undefined) {
+      throw new Error("Opening encounter catalogue is empty.");
+    }
+    this.session.openingEncounter = {
+      encounterId: encounter.id,
+      name: encounter.name,
+      optionIds: encounter.options.map((option) => option.id),
+    };
+    for (const player of this.match.players) {
+      this.session.progressionByPlayer.set(player.playerId, {
+        ...this.progressionFor(player.playerId),
+        openingChoiceId: null,
+      });
+    }
+    this.match = {
+      ...this.match,
+      players: this.match.players.map((player) => ({
+        ...player,
+        encounterState: {
+          ...player.encounterState,
+          encounterId: asEncounterId(encounter.id),
+        },
+      })),
+    };
+  }
+
+  private validateEncounterOption(player: PlayerState, optionId: string): string | null {
+    if (this.progressionFor(player.playerId).openingChoiceId !== null) {
+      return COMMAND_REASONS.noEncounterOption;
+    }
+    const encounter = CINDERWELL_OPENING_ENCOUNTERS.find(
+      (entry) => entry.id === this.session.openingEncounter?.encounterId,
+    );
+    if (encounter === undefined || !encounter.options.some((option) => option.id === optionId)) {
+      return COMMAND_REASONS.noEncounterOption;
+    }
+    return null;
+  }
+
+  private chooseEncounterOption(player: PlayerState, optionId: string): void {
+    this.session.progressionByPlayer.set(player.playerId, {
+      ...this.progressionFor(player.playerId),
+      openingChoiceId: optionId,
+    });
+  }
+
+  private applyDefaultOpeningChoices(): void {
+    const first = this.session.openingEncounter?.optionIds[0];
+    if (first === undefined) {
+      return;
+    }
+    for (const player of livingPlayers(this.match)) {
+      if (this.progressionFor(player.playerId).openingChoiceId === null) {
+        this.chooseEncounterOption(player, first);
+      }
+    }
+  }
+
+  private finishOpeningEncounter(): void {
+    if (this.session.openingEncounterResolved) {
+      return;
+    }
+    const encounter = CINDERWELL_OPENING_ENCOUNTERS.find(
+      (entry) => entry.id === this.session.openingEncounter?.encounterId,
+    );
+    if (encounter === undefined) {
+      throw new Error("Opening encounter is missing.");
+    }
+    for (const player of livingPlayers(this.match)) {
+      const choiceId = this.progressionFor(player.playerId).openingChoiceId;
+      const option = encounter.options.find((entry) => entry.id === choiceId);
+      if (option === undefined) {
+        throw new Error(`Player '${player.playerId}' has no opening encounter choice.`);
+      }
+      this.applyOpeningEffect(player.playerId, option.effect);
+      const current = this.requirePlayer(player.playerId);
+      this.match = replacePlayer(this.match, {
+        ...current,
+        encounterState: {
+          encounterId: asEncounterId(encounter.id),
+          completedEncounterIds: [...current.encounterState.completedEncounterIds, asEncounterId(encounter.id)],
+        },
+      });
+    }
+    this.session.openingEncounterResolved = true;
+    this.evaluateProgression();
+    this.transitionTo("income");
+    this.runAutomaticPhases();
+  }
+
+  private applyOpeningEffect(
+    playerId: PlayerId,
+    effect: (typeof CINDERWELL_OPENING_ENCOUNTERS)[number]["options"][number]["effect"],
+  ): void {
+    const player = this.requirePlayer(playerId);
+    if (effect.kind === "gold") {
+      const granted = grantGold(player.gold, effect.amount);
+      if (!granted.ok) {
+        throw new Error(granted.reason);
+      }
+      this.match = replacePlayer(this.match, { ...player, gold: granted.value });
+      return;
+    }
+    if (effect.kind === "experience") {
+      const granted = applyExperience(player, effect.amount);
+      if (!granted.ok) {
+        throw new Error(granted.reason);
+      }
+      this.match = replacePlayer(this.match, granted.value);
+      return;
+    }
+    if (effect.kind === "free_rerolls") {
+      const granted = grantFreeRerolls(player, effect.amount);
+      if (!granted.ok) {
+        throw new Error(granted.reason);
+      }
+      this.match = replacePlayer(this.match, granted.value);
+      return;
+    }
+    this.grantChampionOfCost(playerId, effect.cost);
+  }
+
+  private grantChampionOfCost(playerId: PlayerId, cost: number): void {
+    const player = this.requirePlayer(playerId);
+    const slot = firstEmptyBenchSlot(player);
+    const eligible = this.session.champions.filter(
+      (champion) =>
+        champion.cost === cost &&
+        (!champion.unlockable || player.unlockProgress.unlockedChampionIds.includes(champion.id)) &&
+        remainingCopies(this.match.sharedPool, champion.id) > 0,
+    );
+    if (slot === null || eligible.length === 0) {
+      const granted = grantGold(player.gold, 1);
+      if (!granted.ok) {
+        throw new Error(granted.reason);
+      }
+      this.match = replacePlayer(this.match, { ...player, gold: granted.value });
+      return;
+    }
+    const rng = this.session.rng.fork(`grant-${playerId}-${this.match.clock.roundIndex}-${cost}`);
+    const champion = eligible[rng.nextInt(eligible.length)];
+    if (champion === undefined) {
+      return;
+    }
+    const taken = takePoolCopies(this.match.sharedPool, champion.id, 1);
+    if (!taken.ok) {
+      throw new Error(taken.reason);
+    }
+    this.session.unitCounter += 1;
+    this.match = {
+      ...replacePlayer(this.match, {
+        ...player,
+        bench: [
+          ...player.bench,
+          {
+            instanceId: asUnitInstanceId(`unit-${this.session.unitCounter}`),
+            championId: champion.id,
+            starLevel: 1,
+            location: "bench",
+            hex: null,
+            benchSlot: slot,
+            itemIds: [],
+            ownerId: player.playerId,
+          },
+        ],
+      }),
+      sharedPool: taken.value,
+    };
+  }
+
+  private beginSharedDraft(): void {
+    for (const player of this.match.players) {
+      this.session.progressionByPlayer.set(player.playerId, {
+        ...this.progressionFor(player.playerId),
+        draftOfferIndex: null,
+      });
+    }
+    const built = buildSharedDraft({
+      players: this.match.players,
+      champions: this.session.champions,
+      pool: this.match.sharedPool,
+      stage: Math.floor(this.match.clock.roundIndex / 7) + 1,
+      rng: this.session.rng.fork(`draft-${this.match.clock.roundIndex}`),
+    });
+    this.session.sharedDraft = built.session;
+    this.match = { ...this.match, sharedPool: built.pool };
+  }
+
+  private validateDraftPick(player: PlayerState, offerIndex: number): string | null {
+    const draft = this.session.sharedDraft;
+    if (draft === null) {
+      return COMMAND_REASONS.noDraftOffer;
+    }
+    if (this.progressionFor(player.playerId).draftOfferIndex !== null) {
+      return COMMAND_REASONS.noDraftOffer;
+    }
+    if (!draft.releasedPlayerIds.includes(player.playerId)) {
+      return COMMAND_REASONS.noDraftOffer;
+    }
+    const offer = draft.offers.find((entry) => entry.offerIndex === offerIndex);
+    if (offer === undefined || offer.takenByPlayerId !== null) {
+      return COMMAND_REASONS.noDraftOffer;
+    }
+    if (firstEmptyBenchSlot(player) === null) {
+      return COMMAND_REASONS.benchFull;
+    }
+    return null;
+  }
+
+  private applyDraftPick(player: PlayerState, offerIndex: number): void {
+    const draft = this.session.sharedDraft;
+    if (draft === null) {
+      throw new Error("Shared draft is missing.");
+    }
+    const offer = draft.offers.find((entry) => entry.offerIndex === offerIndex);
+    if (offer === undefined) {
+      throw new Error("Draft offer is missing.");
+    }
+    const slot = firstEmptyBenchSlot(player);
+    if (slot === null) {
+      throw new Error("Bench is full.");
+    }
+    this.session.unitCounter += 1;
+    this.match = replacePlayer(this.match, {
+      ...player,
+      bench: [
+        ...player.bench,
+        {
+          instanceId: asUnitInstanceId(`unit-${this.session.unitCounter}`),
+          championId: asChampionId(offer.championId),
+          starLevel: 1,
+          location: "bench",
+          hex: null,
+          benchSlot: slot,
+          itemIds: [],
+          ownerId: player.playerId,
+        },
+      ],
+    });
+    const offers = draft.offers.map((entry) =>
+      entry.offerIndex === offerIndex ? { ...entry, takenByPlayerId: player.playerId } : entry,
+    );
+    const completed = offers.filter((entry) => entry.takenByPlayerId !== null).length;
+    const pickOrderPlayers = draft.pickOrder.map((playerId) => this.requirePlayer(playerId));
+    this.session.sharedDraft = {
+      offers,
+      pickOrder: draft.pickOrder,
+      releasedPlayerIds: releasedDraftPlayers(pickOrderPlayers, completed),
+    };
+    this.session.progressionByPlayer.set(player.playerId, {
+      ...withCounter(this.progressionFor(player.playerId), "glassroad", 1),
+      draftOfferIndex: offerIndex,
+    });
+  }
+
+  private applyDefaultDraftPicks(): void {
+    let guard = 0;
+    while (livingPlayers(this.match).some((player) => this.progressionFor(player.playerId).draftOfferIndex === null)) {
+      guard += 1;
+      if (guard > 32) {
+        throw new Error("Shared draft default picks exceeded the guard.");
+      }
+      const draft = this.session.sharedDraft;
+      if (draft === null) {
+        return;
+      }
+      let progressed = false;
+      for (const playerId of draft.releasedPlayerIds) {
+        const player = this.requirePlayer(playerId);
+        if (player.eliminated || this.progressionFor(player.playerId).draftOfferIndex !== null) {
+          continue;
+        }
+        const offer = draft.offers.find((entry) => entry.takenByPlayerId === null);
+        if (offer === undefined || firstEmptyBenchSlot(player) === null) {
+          this.session.progressionByPlayer.set(player.playerId, {
+            ...this.progressionFor(player.playerId),
+            draftOfferIndex: -1,
+          });
+          progressed = true;
+          continue;
+        }
+        this.applyDraftPick(player, offer.offerIndex);
+        progressed = true;
+        break;
+      }
+      if (!progressed) {
+        for (const player of livingPlayers(this.match)) {
+          if (this.progressionFor(player.playerId).draftOfferIndex === null) {
+            this.session.progressionByPlayer.set(player.playerId, {
+              ...this.progressionFor(player.playerId),
+              draftOfferIndex: -1,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  private finishSharedDraft(): void {
+    const draft = this.session.sharedDraft;
+    if (draft !== null) {
+      let pool = this.match.sharedPool;
+      for (const offer of draft.offers) {
+        if (offer.takenByPlayerId !== null) {
+          continue;
+        }
+        const returned = returnPoolCopies(
+          pool,
+          asChampionId(offer.championId),
+          1,
+          this.session.champions,
+        );
+        if (!returned.ok) {
+          throw new Error(returned.reason);
+        }
+        pool = returned.value;
+      }
+      this.match = { ...this.match, sharedPool: pool };
+    }
+    this.session.sharedDraft = null;
+    this.evaluateProgression();
+    this.transitionTo("planning");
+    this.runAutomaticPhases();
+  }
+
+  private maybeAutoAdvanceFromInteractive(): void {
+    if (
+      this.match.phase === "opening_encounter" &&
+      livingPlayers(this.match).every((player) => this.progressionFor(player.playerId).openingChoiceId !== null)
+    ) {
+      this.finishOpeningEncounter();
+    }
+    if (
+      this.match.phase === "shared_draft" &&
+      livingPlayers(this.match).every((player) => this.progressionFor(player.playerId).draftOfferIndex !== null)
+    ) {
+      this.finishSharedDraft();
+    }
+  }
+
+  private applyShopGuarantee(playerId: PlayerId): void {
+    const progression = this.progressionFor(playerId);
+    const championId = progression.pendingShopGuaranteeIds[0];
+    if (championId === undefined) {
+      return;
+    }
+    const player = this.requirePlayer(playerId);
+    if (player.shop.locked) {
+      return;
+    }
+    if (player.shop.offers.some((offer) => offer.championId === championId)) {
+      this.session.progressionByPlayer.set(playerId, {
+        ...progression,
+        pendingShopGuaranteeIds: progression.pendingShopGuaranteeIds.slice(1),
+      });
+      return;
+    }
+    const champion = this.session.champions.find((entry) => entry.id === championId);
+    if (champion === undefined) {
+      return;
+    }
+    const rightmost = player.shop.offers.reduce(
+      (best, offer) => (offer.slotIndex > best.slotIndex ? offer : best),
+      player.shop.offers[0] ?? { slotIndex: 0, championId: null, cost: null, sold: false },
+    );
+    let pool = this.match.sharedPool;
+    if (rightmost.championId !== null && !rightmost.sold) {
+      const returned = returnPoolCopies(pool, rightmost.championId, 1, this.session.champions);
+      if (!returned.ok) {
+        throw new Error(returned.reason);
+      }
+      pool = returned.value;
+    }
+    if (remainingCopies(pool, champion.id) <= 0) {
+      this.match = { ...this.match, sharedPool: pool };
+      return;
+    }
+    const taken = takePoolCopies(pool, champion.id, 1);
+    if (!taken.ok) {
+      throw new Error(taken.reason);
+    }
+    const offers = player.shop.offers.map((offer) =>
+      offer.slotIndex === rightmost.slotIndex
+        ? { slotIndex: offer.slotIndex, championId: champion.id, cost: computeBuyCost(champion.cost), sold: false }
+        : offer,
+    );
+    this.match = {
+      ...replacePlayer(this.match, { ...player, shop: { ...player.shop, offers } }),
+      sharedPool: taken.value,
+    };
+    this.session.progressionByPlayer.set(playerId, {
+      ...progression,
+      pendingShopGuaranteeIds: progression.pendingShopGuaranteeIds.slice(1),
+    });
+  }
+
+  private recordCombatProgress(
+    playerId: PlayerId,
+    won: boolean,
+    _damageTaken: number,
+    damageDealt: number,
+  ): void {
+    const player = this.requirePlayer(playerId);
+    let progression = this.progressionFor(playerId);
+    progression = withSetCounter(progression, "gold_at_end_of_combat", player.gold);
+    if (won) {
+      progression = withCounter(progression, "hearth_temper", 1);
+    }
+    for (const unit of player.board) {
+      if (!progression.lifetimeFieldedChampionIds.includes(unit.championId)) {
+        progression = {
+          ...progression,
+          lifetimeFieldedChampionIds: [...progression.lifetimeFieldedChampionIds, unit.championId],
+        };
+      }
+    }
+    const tideglass = this.session.champions.filter((champion) =>
+      champion.traitIds.some((traitId) => traitId === "cinderwell-tideglass"),
+    );
+    const hearthkeepers = this.session.champions.filter((champion) =>
+      champion.traitIds.some((traitId) => traitId === "cinderwell-hearthkeeper"),
+    );
+    const tideCount = progression.lifetimeFieldedChampionIds.filter((id) =>
+      tideglass.some((champion) => champion.id === id),
+    ).length;
+    const choirCount = progression.lifetimeFieldedChampionIds.filter((id) =>
+      hearthkeepers.some((champion) => champion.id === id),
+    ).length;
+    progression = withSetCounter(progression, "tide_chart", tideCount);
+    progression = withSetCounter(progression, "choir_verse", choirCount);
+    if (damageDealt > 0) {
+      for (const traitId of ["cinderwell-tideglass", "cinderwell-veinrunner"]) {
+        if (fieldsTrait({ player, champions: this.session.champions, progression, uniqueTraitIds: CINDERWELL_UNIQUE_TRAIT_IDS }, traitId)) {
+          progression = withCounter(progression, `damage_with_${traitId}`, damageDealt);
+        }
+      }
+    }
+    this.session.progressionByPlayer.set(playerId, progression);
+  }
+
+  private recordInterestProgress(player: PlayerState, interest: number): void {
+    if (interest <= 0) {
+      return;
+    }
+    let progression = withCounter(this.progressionFor(player.playerId), "vault_ledger", interest);
+    if (
+      fieldsTrait(
+        {
+          player,
+          champions: this.session.champions,
+          progression,
+          uniqueTraitIds: CINDERWELL_UNIQUE_TRAIT_IDS,
+        },
+        "cinderwell-tideglass",
+      )
+    ) {
+      progression = withCounter(progression, "interest_with_cinderwell-tideglass", interest);
+    }
+    this.session.progressionByPlayer.set(player.playerId, progression);
+  }
+
+  private applyPveLoot(): void {
+    const stage = Math.floor(this.match.clock.roundIndex / 7) + 1;
+    const row =
+      CINDERWELL_LOOT_TABLE.find((entry) => {
+        if (stage < entry.minStage) {
+          return false;
+        }
+        return entry.maxStage === null || stage <= entry.maxStage;
+      }) ?? CINDERWELL_LOOT_TABLE[0];
+    if (row === undefined) {
+      return;
+    }
+    for (const snapshot of livingPlayers(this.match)) {
+      const player = this.requirePlayer(snapshot.playerId);
+      const last = player.combatHistory[player.combatHistory.length - 1];
+      const won = last !== undefined && last.roundIndex === this.match.clock.roundIndex && last.damageTaken === 0;
+      const gold = won ? row.winGold : row.lossGold;
+      if (gold > 0) {
+        const granted = grantGold(player.gold, gold);
+        if (!granted.ok) {
+          throw new Error(granted.reason);
+        }
+        this.match = replacePlayer(this.match, {
+          ...player,
+          gold: granted.value,
+        });
+      }
+      let championId: string | null = null;
+      if (won && row.winChampionCost !== null) {
+        const before = this.requirePlayer(player.playerId).bench.length;
+        this.grantChampionOfCost(player.playerId, row.winChampionCost);
+        const after = this.requirePlayer(player.playerId);
+        if (after.bench.length > before) {
+          championId = after.bench[after.bench.length - 1]?.championId ?? null;
+        }
+      }
+      this.session.progressionByPlayer.set(player.playerId, {
+        ...this.progressionFor(player.playerId),
+        lastLootGold: gold,
+        lastLootChampionId: championId,
+      });
+    }
+    this.evaluateProgression();
+  }
+
+  private evaluateProgression(): void {
+    for (const player of livingPlayers(this.match)) {
+      this.evaluateSetQuests(player.playerId);
+      this.evaluateUnlocks(player.playerId);
+    }
+  }
+
+  private evaluateSetQuests(playerId: PlayerId): void {
+    const player = this.requirePlayer(playerId);
+    let progression = this.progressionFor(playerId);
+    let nextPlayer = player;
+    const flags = { ...nextPlayer.unlockProgress.questFlags };
+    for (const quest of CINDERWELL_SET_QUESTS) {
+      const value = progression.counters[quest.counterId] ?? 0;
+      let completedAll = true;
+      for (const tier of quest.tiers) {
+        const key = `${quest.id}:${tier.threshold}`;
+        if (value >= tier.threshold && !progression.completedQuestKeys.includes(key)) {
+          if (tier.reward.kind === "gold") {
+            const granted = grantGold(nextPlayer.gold, tier.reward.amount);
+            if (!granted.ok) {
+              throw new Error(granted.reason);
+            }
+            nextPlayer = { ...nextPlayer, gold: granted.value };
+          } else if (tier.reward.kind === "experience") {
+            const granted = applyExperience(nextPlayer, tier.reward.amount);
+            if (!granted.ok) {
+              throw new Error(granted.reason);
+            }
+            nextPlayer = granted.value;
+          } else {
+            const granted = grantFreeRerolls(nextPlayer, tier.reward.amount);
+            if (!granted.ok) {
+              throw new Error(granted.reason);
+            }
+            nextPlayer = granted.value;
+          }
+          progression = {
+            ...progression,
+            completedQuestKeys: [...progression.completedQuestKeys, key],
+          };
+        }
+        if (!progression.completedQuestKeys.includes(key) && value < tier.threshold) {
+          completedAll = false;
+        }
+      }
+      if (completedAll) {
+        flags[`quest:${quest.id}:complete`] = true;
+      }
+    }
+    this.session.progressionByPlayer.set(playerId, progression);
+    this.match = replacePlayer(this.match, {
+      ...nextPlayer,
+      unlockProgress: {
+        ...nextPlayer.unlockProgress,
+        questFlags: flags,
+      },
+    });
+  }
+
+  private evaluateUnlocks(playerId: PlayerId): void {
+    const player = this.requirePlayer(playerId);
+    const ready = unlocksReady(CINDERWELL_UNLOCK_QUESTS, {
+      player,
+      champions: this.session.champions,
+      progression: this.progressionFor(playerId),
+      uniqueTraitIds: CINDERWELL_UNIQUE_TRAIT_IDS,
+    });
+    if (ready.length === 0) {
+      return;
+    }
+    const unlocked = [...player.unlockProgress.unlockedChampionIds];
+    const flags = { ...player.unlockProgress.questFlags };
+    const pending = [...this.progressionFor(playerId).pendingShopGuaranteeIds];
+    for (const quest of ready) {
+      unlocked.push(asChampionId(quest.championId));
+      flags[`unlock:${quest.championId}`] = true;
+      pending.push(quest.championId);
+    }
+    this.match = replacePlayer(this.match, {
+      ...player,
+      unlockProgress: {
+        unlockedChampionIds: unlocked,
+        questFlags: flags,
+      },
+    });
+    this.session.progressionByPlayer.set(playerId, {
+      ...this.progressionFor(playerId),
+      pendingShopGuaranteeIds: pending,
+    });
   }
 }
 

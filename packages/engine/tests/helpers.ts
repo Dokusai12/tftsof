@@ -23,6 +23,21 @@ export function createTestEngine(overrides: Partial<CreateMatchRequest> = {}): M
   return MatchEngine.create({ ...TEST_MATCH, ...overrides });
 }
 
+export function completeDefaultInteractive(engine: MatchEngine): void {
+  engine.runUntilBlocked();
+  if (engine.getState().phase === "opening_encounter") {
+    engine.skipOpeningEncounter();
+  }
+  if (engine.getState().phase === "shared_draft") {
+    engine.skipSharedDraft();
+  }
+}
+
+export function startIntoPlanning(engine: MatchEngine): void {
+  engine.startFromLobby();
+  completeDefaultInteractive(engine);
+}
+
 export function commandBase(
   engine: MatchEngine,
   playerId: string,
@@ -68,6 +83,14 @@ export function driveUntil(
     }
     if (phase === "lobby") {
       engine.startFromLobby();
+      continue;
+    }
+    if (phase === "opening_encounter") {
+      engine.skipOpeningEncounter();
+      continue;
+    }
+    if (phase === "shared_draft") {
+      engine.skipSharedDraft();
       continue;
     }
     if (phase === "planning") {

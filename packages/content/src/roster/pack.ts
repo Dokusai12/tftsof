@@ -7,6 +7,7 @@ import {
   CINDERWELL_ROSTER_PACK_ID,
   CINDERWELL_ROSTER_PACK_VERSION,
 } from "./design-targets.js";
+import { cinderwellProgressionEncounterDefinitions } from "../progression/catalogue.js";
 import { CINDERWELL_TRAITS } from "./traits.js";
 
 export function toChampionDefinition(
@@ -43,10 +44,10 @@ export const CINDERWELL_ROSTER_PACK: ContentPack = {
   traits: CINDERWELL_TRAITS,
   items: [],
   augments: [],
-  encounters: [],
+  encounters: cinderwellProgressionEncounterDefinitions(),
   balance: {
     notes:
-      "Champion combat stats are omitted because the shared champion schema has no stats fields. No reference champion stats were copied. Ability numbers in content handlers are original labelled placeholders, not sourced balance.",
+      "Champion combat stats are omitted because the shared champion schema has no stats fields. No reference champion stats were copied. Ability numbers in content handlers are original labelled placeholders, not sourced balance. Unlock, quest, PvE, loot, and draft numbers live in the progression catalogue and are labelled assumptions.",
   },
 };
 

@@ -29,6 +29,8 @@ describe("match phase machine", () => {
   it("advances from lobby through setup into planning without deadlock", () => {
     const engine = createTestEngine();
     engine.startFromLobby();
+    expect(engine.getState().phase).toBe("opening_encounter");
+    engine.skipOpeningEncounter();
     const state = engine.runUntilBlocked();
     expect(state.phase).toBe("planning");
     const phases = engine
@@ -46,6 +48,7 @@ describe("match phase machine", () => {
   it("simulates combat and continues through resolution, income, and stage transition", () => {
     const engine = createTestEngine();
     engine.startFromLobby();
+    engine.skipOpeningEncounter();
     driveUntil(engine, (current) => current.getState().clock.roundIndex >= 1 && current.getState().phase === "planning");
     engine.endPlanning();
     const phases = engine
@@ -70,7 +73,15 @@ describe("match phase machine", () => {
       if (phase === "final_results") {
         break;
       }
-      expect(["lobby", "planning"]).toContain(phase);
+      expect(["lobby", "planning", "opening_encounter", "shared_draft"]).toContain(phase);
+      if (phase === "opening_encounter") {
+        engine.skipOpeningEncounter();
+        continue;
+      }
+      if (phase === "shared_draft") {
+        engine.skipSharedDraft();
+        continue;
+      }
       if (phase === "planning") {
         engine.endPlanning();
       }

@@ -17,9 +17,17 @@ describe("match termination", () => {
     const engine = createTestEngine({ seed: "termination-progress", matchId: "match-progress" });
     engine.startFromLobby();
     let sawCombat = false;
-    for (let step = 0; step < 30; step += 1) {
+    for (let step = 0; step < 40; step += 1) {
       engine.runUntilBlocked();
       const phase = engine.getState().phase;
+      if (phase === "opening_encounter") {
+        engine.skipOpeningEncounter();
+        continue;
+      }
+      if (phase === "shared_draft") {
+        engine.skipSharedDraft();
+        continue;
+      }
       if (phase === "planning") {
         engine.endPlanning();
         sawCombat = engine.getReplay().combatResults.length > 0 || sawCombat;

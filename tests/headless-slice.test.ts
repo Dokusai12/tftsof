@@ -55,6 +55,7 @@ function runSlice(seed: string) {
     contentPack: INTERNAL_SLICE_PACK,
   });
   engine.startFromLobby();
+  engine.skipOpeningEncounter();
   expect(engine.getState().phase).toBe("planning");
   expect(engine.getState().players).toHaveLength(8);
   expect(engine.getState().players.every((player) => player.gold === MATCH_ASSUMPTIONS.startingGold)).toBe(
