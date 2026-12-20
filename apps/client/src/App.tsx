@@ -118,7 +118,7 @@ export function App() {
               onUnit={useMatchStore.getState().selectUnit}
             />
           ) : (
-            <p>WebGL2 is required for the placeholder hex board.</p>
+            <p>WebGL2 is required for the arena presentation.</p>
           )}
           <HexBoard
             cells={hexCells}

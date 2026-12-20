@@ -15,7 +15,7 @@ Playable: local single-player shop, board, and simulated combat only. Not the fi
 
 ## Stubs and unfinished
 
-- Rendering uses labelled placeholder hex tiles and unit markers
+- Rendering uses labelled original stylized kiln-well presentation and champion silhouette proxies, not finished art
 - Internal slice fixture roster, not the release content pack
 - AI package still throws; slice opponents live in the client adapter
 - Items, augments, shared draft, opening-encounter choices, champion abilities

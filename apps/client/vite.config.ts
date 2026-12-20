@@ -11,4 +11,12 @@ export default defineConfig({
       allow: ["../.."],
     },
   },
+  build: {
+    rollupOptions: {
+      input: {
+        main: "index.html",
+        arena: "arena.html",
+      },
+    },
+  },
 });
