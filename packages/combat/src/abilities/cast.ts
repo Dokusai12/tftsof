@@ -2,8 +2,12 @@ import { hexDistance } from "../movement/hex-grid.js";
 import { ABILITY_RECURSION_LIMIT } from "../simulation/constants.js";
 import type { CombatContext } from "../simulation/context.js";
 import type { CombatRuntimeUnit } from "../simulation/state.js";
+import { chainDamage } from "../damage/chain.js";
 import { dealDamage } from "../damage/deal-damage.js";
+import { executeUnit } from "../damage/execute.js";
+import { registerTriggerRunner } from "../effects/death.js";
 import { applyDot } from "../effects/dot.js";
+import { findDeadAlly, resurrectUnit } from "../effects/resurrect.js";
 import { heal } from "../effects/heal.js";
 import { applyShield } from "../effects/shield.js";
 import { applyStatus } from "../effects/status.js";
@@ -24,6 +28,7 @@ import {
 import { canCast, spendManaForCast } from "./mana.js";
 import { resolveAmount } from "./resolve-amount.js";
 import { summonUnit } from "./summon.js";
+import { CHAIN_DEFAULTS } from "../simulation/constants.js";
 
 export class CombatAbilityError extends Error {
   constructor(message: string) {
@@ -167,6 +172,41 @@ function executeEffect(
       }
       return;
     }
+    case "chain": {
+      const first =
+        findTargets(context, source, { kind: "current_target" })[0] ??
+        findTargets(context, source, { kind: "closest", filter: "enemies" })[0];
+      if (first === undefined) {
+        return;
+      }
+      chainDamage(context, {
+        source,
+        firstTarget: first,
+        rawDamage: resolveAmount(source, effect.amount, effect.amountFrom),
+        damageType: effect.damageType,
+        bounces: effect.bounces,
+        range: effect.range,
+        falloffPercent: effect.falloffPercent ?? CHAIN_DEFAULTS.falloffPercent.value,
+      });
+      return;
+    }
+    case "execute": {
+      for (const target of findTargets(context, source, effect.target)) {
+        executeUnit(context, {
+          sourceId: source.instanceId,
+          target,
+          healthPercent: effect.healthPercent,
+        });
+      }
+      return;
+    }
+    case "resurrect": {
+      const dead = findDeadAlly(context, source);
+      if (dead !== null) {
+        resurrectUnit(context, dead, effect.healthPercent, source.instanceId);
+      }
+      return;
+    }
     default: {
       const exhaustive: never = effect;
       throw new CombatAbilityError(
@@ -216,3 +256,16 @@ export function tryCastAbility(
   context.recursionDepth -= 1;
   return true;
 }
+
+export function executeTriggerHandler(
+  context: CombatContext,
+  unit: CombatRuntimeUnit,
+  handlerId: string,
+): void {
+  const definition = resolveAbilityDefinition(context, handlerId);
+  for (const effect of definition.effects) {
+    executeEffect(context, unit, effect);
+  }
+}
+
+registerTriggerRunner(executeTriggerHandler);

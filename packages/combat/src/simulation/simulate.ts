@@ -2,7 +2,9 @@ import { tryCastAbility } from "../abilities/cast.js";
 import { grantMana } from "../abilities/mana.js";
 import { rollCriticalStrike } from "../damage/crit.js";
 import { dealDamage } from "../damage/deal-damage.js";
+import { livingOrPendingCount } from "../effects/death.js";
 import { tickDots } from "../effects/dot.js";
+import { processPendingResurrections } from "../effects/resurrect.js";
 import { expireShields } from "../effects/shield.js";
 import { expireStatuses } from "../effects/status.js";
 import { applyMove, chooseMoveStep, inAttackRange } from "../movement/step.js";
@@ -53,6 +55,10 @@ function livingCount(units: readonly CombatRuntimeUnit[], team: CombatTeam): num
   return units.filter((unit) => unit.alive && unit.team === team).length;
 }
 
+function fightCount(context: CombatContext, team: CombatTeam): number {
+  return livingOrPendingCount(context, team);
+}
+
 function livingUnits(units: readonly CombatRuntimeUnit[]): CombatRuntimeUnit[] {
   return units.filter((unit) => unit.alive);
 }
@@ -101,7 +107,9 @@ function hashFinalState(
           kind: status.kind,
           untilTick: status.untilTick,
         })),
+        resurrectCharges: unit.resurrectCharges,
       })),
+    pendingResurrections: [...context.pendingResurrections],
     projectiles: [...context.projectiles]
       .sort((left, right) => {
         if (left.id < right.id) {
@@ -126,10 +134,10 @@ function hashFinalState(
 }
 
 function determineWinner(
-  units: readonly CombatRuntimeUnit[],
+  context: CombatContext,
 ): CombatResult["winner"] | null {
-  const attackers = livingCount(units, "attacker");
-  const defenders = livingCount(units, "defender");
+  const attackers = fightCount(context, "attacker");
+  const defenders = fightCount(context, "defender");
   if (attackers === 0 && defenders === 0) {
     return "draw";
   }
@@ -385,6 +393,7 @@ export function simulateCombat(
     nextEffectSeq: 0,
     recursionDepth: 0,
     overtimeStacks: 0,
+    pendingResurrections: [],
   };
 
   events.push({
@@ -394,7 +403,7 @@ export function simulateCombat(
   });
 
   let tick = 0;
-  let winner = determineWinner(units);
+  let winner = determineWinner(context);
   let endReason: "elimination" | "tick_cap" | "empty_start" =
     winner === null ? "elimination" : "empty_start";
 
@@ -407,8 +416,9 @@ export function simulateCombat(
     updateOvertime(context);
     tickDots(context);
     advanceProjectiles(context);
+    processPendingResurrections(context);
 
-    winner = determineWinner(units);
+    winner = determineWinner(context);
     if (winner !== null) {
       endReason = "elimination";
       break;
@@ -426,7 +436,7 @@ export function simulateCombat(
       actUnit(context, unit);
     }
 
-    winner = determineWinner(units);
+    winner = determineWinner(context);
     if (winner !== null) {
       endReason = "elimination";
     }

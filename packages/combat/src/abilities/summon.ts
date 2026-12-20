@@ -95,6 +95,11 @@ export function summonUnit(
     statuses: [],
     dots: [],
     windup: null,
+    resurrectCharges: 0,
+    resurrectDelayTicks: request.source.resurrectDelayTicks,
+    resurrectHealthPercent: request.source.resurrectHealthPercent,
+    onDeathHandlerId: null,
+    onKillHandlerId: null,
     summoned: true,
   };
   context.units.push(summon);

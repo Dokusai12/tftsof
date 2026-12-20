@@ -319,6 +319,10 @@ describe("combat simulator", () => {
       "src/effects/dot.ts",
       "src/movement/forced.ts",
       "src/simulation/overtime.ts",
+      "src/damage/chain.ts",
+      "src/damage/execute.ts",
+      "src/effects/death.ts",
+      "src/effects/resurrect.ts",
     ];
     for (const relative of files) {
       const source = readFileSync(resolve(packageRoot, relative), "utf8");

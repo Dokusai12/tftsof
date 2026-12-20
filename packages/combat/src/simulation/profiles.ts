@@ -10,6 +10,7 @@ import {
   CRITICAL_STRIKE,
   DEFAULT_ABILITY_HANDLER_ID,
   DEFAULT_ABILITY_STATS,
+  RESURRECTION_DEFAULTS,
 } from "./constants.js";
 import type { CombatUnitSnapshot } from "./contracts.js";
 import {
@@ -40,6 +41,11 @@ export interface CombatUnitStatOverrides {
   readonly critDamagePercent?: number | undefined;
   readonly windupTicks?: number | undefined;
   readonly startingImmunities?: readonly ImmunityStatusKind[] | undefined;
+  readonly resurrectCharges?: number | undefined;
+  readonly resurrectDelayTicks?: number | undefined;
+  readonly resurrectHealthPercent?: number | undefined;
+  readonly onDeathHandlerId?: string | undefined;
+  readonly onKillHandlerId?: string | undefined;
 }
 
 export const combatUnitStatOverridesSchema = z.strictObject({
@@ -64,6 +70,11 @@ export const combatUnitStatOverridesSchema = z.strictObject({
   critDamagePercent: z.number().int().min(100).optional(),
   windupTicks: z.number().int().nonnegative().optional(),
   startingImmunities: z.array(z.enum(IMMUNITY_STATUS_KINDS)).optional(),
+  resurrectCharges: z.number().int().nonnegative().optional(),
+  resurrectDelayTicks: z.number().int().positive().optional(),
+  resurrectHealthPercent: z.number().int().min(1).max(100).optional(),
+  onDeathHandlerId: z.string().min(1).optional(),
+  onKillHandlerId: z.string().min(1).optional(),
 });
 
 export interface CombatSimulationConfig {
@@ -98,6 +109,11 @@ export interface ResolvedAbilityStats {
   readonly critDamagePercent: number;
   readonly windupTicks: number;
   readonly startingImmunities: readonly ImmunityStatusKind[];
+  readonly resurrectCharges: number;
+  readonly resurrectDelayTicks: number;
+  readonly resurrectHealthPercent: number;
+  readonly onDeathHandlerId: string | null;
+  readonly onKillHandlerId: string | null;
 }
 
 export function resolveCombatStats(
@@ -146,5 +162,12 @@ export function resolveAbilityStats(
       overrides?.critDamagePercent ?? CRITICAL_STRIKE.defaultDamagePercent.value,
     windupTicks: overrides?.windupTicks ?? ATTACK_WINDUP.defaultTicks.value,
     startingImmunities: overrides?.startingImmunities ?? [],
+    resurrectCharges: overrides?.resurrectCharges ?? 0,
+    resurrectDelayTicks:
+      overrides?.resurrectDelayTicks ?? RESURRECTION_DEFAULTS.delayTicks.value,
+    resurrectHealthPercent:
+      overrides?.resurrectHealthPercent ?? RESURRECTION_DEFAULTS.healthPercent.value,
+    onDeathHandlerId: overrides?.onDeathHandlerId ?? null,
+    onKillHandlerId: overrides?.onKillHandlerId ?? null,
   };
 }

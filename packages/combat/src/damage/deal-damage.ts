@@ -1,6 +1,7 @@
 import type { UnitInstanceId } from "@cinderwell/protocol";
 
 import { grantMana } from "../abilities/mana.js";
+import { finalizeDeath } from "../effects/death.js";
 import { absorbWithShields } from "../effects/shield.js";
 import { findUnit, recordDamage, type CombatContext } from "../simulation/context.js";
 import { scaleOutgoingDamage } from "../simulation/overtime.js";
@@ -140,18 +141,8 @@ export function dealDamage(
 
   let killed = false;
   if (request.target.health <= 0) {
-    request.target.health = 0;
-    request.target.alive = false;
-    request.target.targetId = null;
-    request.target.shields = [];
-    request.target.statuses = [];
     killed = true;
-    context.events.push({
-      type: "unit_died",
-      tick: context.tick,
-      unitId: request.target.instanceId,
-      killerId: request.sourceId,
-    });
+    finalizeDeath(context, request.target, request.sourceId, "damage");
   }
 
   return {

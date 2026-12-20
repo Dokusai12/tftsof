@@ -96,7 +96,18 @@ export interface CombatRuntimeUnit {
   statuses: CombatStatus[];
   dots: CombatDot[];
   windup: AttackWindup | null;
+  resurrectCharges: number;
+  readonly resurrectDelayTicks: number;
+  readonly resurrectHealthPercent: number;
+  readonly onDeathHandlerId: string | null;
+  readonly onKillHandlerId: string | null;
   readonly summoned: boolean;
+}
+
+export interface PendingResurrection {
+  readonly unitId: UnitInstanceId;
+  readonly atTick: number;
+  readonly healthPercent: number;
 }
 
 function runtimeStats(unit: CombatRuntimeUnit): ChampionCombatStats {

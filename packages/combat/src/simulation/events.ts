@@ -295,6 +295,72 @@ export interface CriticalHitEvent {
   readonly rawDamage: number;
 }
 
+export interface ChainHopEvent {
+  readonly type: "chain_hop";
+  readonly tick: number;
+  readonly sourceId: UnitInstanceId;
+  readonly targetId: UnitInstanceId;
+  readonly hop: number;
+  readonly rawDamage: number;
+}
+
+export interface UnitExecutedEvent {
+  readonly type: "unit_executed";
+  readonly tick: number;
+  readonly unitId: UnitInstanceId;
+  readonly killerId: UnitInstanceId | null;
+}
+
+export interface ExecuteFailedEvent {
+  readonly type: "execute_failed";
+  readonly tick: number;
+  readonly sourceId: UnitInstanceId;
+  readonly targetId: UnitInstanceId;
+  readonly healthPercent: number;
+  readonly threshold: number;
+}
+
+export interface ResurrectionQueuedEvent {
+  readonly type: "resurrection_queued";
+  readonly tick: number;
+  readonly unitId: UnitInstanceId;
+  readonly atTick: number;
+  readonly remainingCharges: number;
+}
+
+export interface UnitResurrectedEvent {
+  readonly type: "unit_resurrected";
+  readonly tick: number;
+  readonly sourceId: UnitInstanceId;
+  readonly unitId: UnitInstanceId;
+  readonly health: number;
+  readonly hex: AxialCoord;
+}
+
+export interface ResurrectionFailedEvent {
+  readonly type: "resurrection_failed";
+  readonly tick: number;
+  readonly unitId: UnitInstanceId;
+  readonly reason: "no_empty_hex";
+}
+
+export interface TriggerFiredEvent {
+  readonly type: "trigger_fired";
+  readonly tick: number;
+  readonly unitId: UnitInstanceId;
+  readonly handlerId: string;
+  readonly trigger: "death" | "kill";
+}
+
+export interface TriggerSkippedEvent {
+  readonly type: "trigger_skipped";
+  readonly tick: number;
+  readonly unitId: UnitInstanceId;
+  readonly handlerId: string;
+  readonly trigger: "death" | "kill";
+  readonly reason: "recursion_limit";
+}
+
 export type CombatEvent =
   | CombatStartedEvent
   | TargetAcquiredEvent
@@ -329,4 +395,12 @@ export type CombatEvent =
   | DotTickedEvent
   | DotExpiredEvent
   | OvertimeTickEvent
-  | CriticalHitEvent;
+  | CriticalHitEvent
+  | ChainHopEvent
+  | UnitExecutedEvent
+  | ExecuteFailedEvent
+  | ResurrectionQueuedEvent
+  | UnitResurrectedEvent
+  | ResurrectionFailedEvent
+  | TriggerFiredEvent
+  | TriggerSkippedEvent;
