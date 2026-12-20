@@ -109,11 +109,25 @@ function fixtureInput(overrides: Partial<ItemEffectInput> = {}): ItemEffectInput
   };
 }
 
-function behaviourFingerprint(handlerId: string): string {
+function behaviourFingerprint(handlerId: string, itemId: string): string {
+  const targetItemIds =
+    itemId === "cinderwell-item-reforge" || itemId === "cinderwell-salvage-oil" || itemId === "cinderwell-master-kiln"
+      ? ["cinderwell-twinkiln"]
+      : itemId === "cinderwell-emblem-reforge"
+        ? ["cinderwell-kilnborn-emblem"]
+        : ["cinderwell-kilnedge", "cinderwell-platebark"];
   const snapshots = ITEM_TRIGGERS.flatMap((trigger) => {
     const variants: ItemEffectInput[] = [
-      fixtureInput({ trigger, stacks: 0, lastCrit: false, lastDamageType: "physical" }),
-      fixtureInput({ trigger, stacks: 1, lastCrit: true, lastDamageType: "magic", attackIndex: 3, tick: 20 }),
+      fixtureInput({ trigger, stacks: 0, lastCrit: false, lastDamageType: "physical", targetItemIds }),
+      fixtureInput({
+        trigger,
+        stacks: 1,
+        lastCrit: true,
+        lastDamageType: "magic",
+        attackIndex: 3,
+        tick: 20,
+        targetItemIds,
+      }),
     ];
     return variants.map((input) => applyItemEffect(handlerId, input).effects);
   });
@@ -147,6 +161,25 @@ describe("cinderwell item validation", () => {
     expect(counts.radiant).toBe(CINDERWELL_ITEM_DESIGN_TARGETS.radiantCount);
     expect(counts.artifact).toBe(CINDERWELL_ITEM_DESIGN_TARGETS.artifactCount);
     expect(counts.consumable).toBe(CINDERWELL_ITEM_DESIGN_TARGETS.consumableCount);
+    expect(CINDERWELL_ITEM_CATALOGUE.length).toBe(CINDERWELL_ITEM_DESIGN_TARGETS.totalCount);
+  });
+
+  it("includes origin emblems for every roster origin", () => {
+    const emblemTraits = new Set(
+      CINDERWELL_ITEM_CATALOGUE.filter((item) => item.category === "emblem").map((item) => item.emblemTraitId),
+    );
+    for (const traitId of [
+      "cinderwell-kilnborn",
+      "cinderwell-tideglass",
+      "cinderwell-rootchoir",
+      "cinderwell-skyloom",
+      "cinderwell-hollowcourt",
+      "cinderwell-sunvein",
+      "cinderwell-frostkiln",
+      "cinderwell-nightorchard",
+    ]) {
+      expect(emblemTraits.has(traitId)).toBe(true);
+    }
   });
 
   it("resolves every recipe in both ingredient orders", () => {
@@ -203,8 +236,8 @@ describe("cinderwell item handlers", () => {
   it("applies every handler deterministically and produces a distinct behaviour fingerprint", () => {
     const fingerprints = new Set<string>();
     for (const item of CINDERWELL_ITEM_CATALOGUE) {
-      const first = behaviourFingerprint(item.effectHandlerId);
-      const second = behaviourFingerprint(item.effectHandlerId);
+      const first = behaviourFingerprint(item.effectHandlerId, item.id);
+      const second = behaviourFingerprint(item.effectHandlerId, item.id);
       expect(second).toBe(first);
       expect(item.description.length).toBeGreaterThan(0);
       if (!item.implemented) {
@@ -220,20 +253,21 @@ describe("cinderwell item handlers", () => {
       const trigger =
         item.category === "consumable"
           ? "planning_use"
-          : item.id === "cinderwell-glass-phylactery" || item.id === "cinderwell-orchard-seed"
-            ? item.id === "cinderwell-glass-phylactery"
-              ? "death"
-              : "death"
+          : item.id === "cinderwell-glass-phylactery"
+            ? "death"
             : "combat_start";
+      const targetItemIds =
+        item.id === "cinderwell-item-reforge" || item.id === "cinderwell-salvage-oil" || item.id === "cinderwell-master-kiln"
+          ? ["cinderwell-twinkiln"]
+          : item.id === "cinderwell-emblem-reforge"
+            ? ["cinderwell-kilnborn-emblem"]
+            : ["cinderwell-kilnedge", "cinderwell-platebark"];
       const result = applyItemEffect(
         item.effectHandlerId,
         fixtureInput({
           trigger,
           stacks: 0,
-          targetItemIds:
-            item.id === "cinderwell-item-reforge"
-              ? ["cinderwell-twinkiln"]
-              : ["cinderwell-kilnedge", "cinderwell-platebark"],
+          targetItemIds,
         }),
       );
       expect(result.handlerId).toBe(item.effectHandlerId);

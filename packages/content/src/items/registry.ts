@@ -1,6 +1,12 @@
 import { CINDERWELL_ITEM_CATALOGUE } from "./catalogue.js";
 import { componentHandlers } from "./handlers-components.js";
 import { completedHandlers } from "./handlers-completed.js";
+import {
+  expansionArtifactHandlers,
+  expansionConsumableHandlers,
+  expansionEmblemHandlers,
+  expansionRadiantHandlers,
+} from "./handlers-expansion.js";
 import { artifactHandlers, consumableHandlers, emblemHandlers, radiantHandlers } from "./handlers-specials.js";
 import type { ItemEffectInput, ItemHandler, ItemResolution } from "./types.js";
 
@@ -11,6 +17,10 @@ export const CINDERWELL_ITEM_HANDLERS: Readonly<Record<string, ItemHandler>> = {
   ...radiantHandlers,
   ...artifactHandlers,
   ...consumableHandlers,
+  ...expansionEmblemHandlers,
+  ...expansionRadiantHandlers,
+  ...expansionArtifactHandlers,
+  ...expansionConsumableHandlers,
 };
 
 export function listImplementedItemHandlerIds(): readonly string[] {

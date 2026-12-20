@@ -8,6 +8,7 @@ export {
   CINDERWELL_ITEM_DESIGN_TARGETS,
   CINDERWELL_ITEM_PACK_ID,
   CINDERWELL_ITEM_PACK_VERSION,
+  CINDERWELL_REQUIRED_ORIGIN_EMBLEM_TRAITS,
 } from "./design-targets.js";
 export { CINDERWELL_EMBLEMS } from "./emblems.js";
 export { CINDERWELL_ITEM_PACK, itemPackJson, toItemDefinition } from "./pack.js";
@@ -19,6 +20,11 @@ export {
   itemHandlerCoverage,
   listImplementedItemHandlerIds,
 } from "./registry.js";
+export {
+  CINDERWELL_EXTRA_ARTIFACTS,
+  CINDERWELL_EXTRA_CONSUMABLES,
+  CINDERWELL_EXTRA_RADIANTS,
+} from "./expansion.js";
 export { CINDERWELL_ARTIFACTS, CINDERWELL_RADIANTS } from "./specials.js";
 export type {
   ItemCatalogueEntry,

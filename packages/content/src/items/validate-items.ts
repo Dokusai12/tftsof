@@ -6,6 +6,7 @@ import { CINDERWELL_COMPONENTS } from "./components.js";
 import {
   CINDERWELL_COMPONENT_IDS,
   CINDERWELL_ITEM_DESIGN_TARGETS,
+  CINDERWELL_REQUIRED_ORIGIN_EMBLEM_TRAITS,
 } from "./design-targets.js";
 import { CINDERWELL_ITEM_PACK } from "./pack.js";
 import { CINDERWELL_ITEM_RECIPES, recipeKey, resolveItemRecipe } from "./recipes.js";
@@ -122,6 +123,7 @@ export function validateCinderwellItems(rawPack: unknown = CINDERWELL_ITEM_PACK)
     radiant: pack.items.filter((item) => item.category === "radiant").length,
     artifact: pack.items.filter((item) => item.category === "artifact").length,
     consumable: pack.items.filter((item) => item.category === "consumable").length,
+    total: pack.items.length,
   };
   if (counts.component !== CINDERWELL_ITEM_DESIGN_TARGETS.componentCount) {
     issues.push({
@@ -140,6 +142,41 @@ export function validateCinderwellItems(rawPack: unknown = CINDERWELL_ITEM_PACK)
       path: "items.emblem",
       message: `Expected ${CINDERWELL_ITEM_DESIGN_TARGETS.emblemCount} emblems, found ${counts.emblem}.`,
     });
+  }
+  if (counts.radiant !== CINDERWELL_ITEM_DESIGN_TARGETS.radiantCount) {
+    issues.push({
+      path: "items.radiant",
+      message: `Expected ${CINDERWELL_ITEM_DESIGN_TARGETS.radiantCount} radiants, found ${counts.radiant}.`,
+    });
+  }
+  if (counts.artifact !== CINDERWELL_ITEM_DESIGN_TARGETS.artifactCount) {
+    issues.push({
+      path: "items.artifact",
+      message: `Expected ${CINDERWELL_ITEM_DESIGN_TARGETS.artifactCount} artifacts, found ${counts.artifact}.`,
+    });
+  }
+  if (counts.consumable !== CINDERWELL_ITEM_DESIGN_TARGETS.consumableCount) {
+    issues.push({
+      path: "items.consumable",
+      message: `Expected ${CINDERWELL_ITEM_DESIGN_TARGETS.consumableCount} consumables, found ${counts.consumable}.`,
+    });
+  }
+  if (counts.total !== CINDERWELL_ITEM_DESIGN_TARGETS.totalCount) {
+    issues.push({
+      path: "items",
+      message: `Expected ${CINDERWELL_ITEM_DESIGN_TARGETS.totalCount} items, found ${counts.total}.`,
+    });
+  }
+  const emblemTraits = new Set(
+    CINDERWELL_ITEM_CATALOGUE.filter((item) => item.emblemTraitId !== null).map((item) => item.emblemTraitId),
+  );
+  for (const traitId of CINDERWELL_REQUIRED_ORIGIN_EMBLEM_TRAITS) {
+    if (!emblemTraits.has(traitId)) {
+      issues.push({
+        path: "emblems",
+        message: `Missing origin emblem for trait '${traitId}'.`,
+      });
+    }
   }
 
   const itemIds = new Set(CINDERWELL_ITEM_CATALOGUE.map((item) => item.id));

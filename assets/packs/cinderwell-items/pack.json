@@ -1,6 +1,6 @@
 {
   "packId": "cinderwell-items",
-  "packVersion": "0.1.0-items",
+  "packVersion": "0.2.0-items",
   "displayName": "Cinderwell Items",
   "status": "in_development",
   "provenance": "Independently authored original Cinderwell components, completed items, emblems, radiants, artifacts, and consumables. Not Riot content and not copied item names, recipes, or stats.",
@@ -401,6 +401,72 @@
       "effectHandlerId": "cinderwell.item.anvilkin_emblem"
     },
     {
+      "id": "cinderwell-tideglass-emblem",
+      "name": "Tideglass Emblem",
+      "category": "emblem",
+      "effectHandlerId": "cinderwell.item.tideglass_emblem"
+    },
+    {
+      "id": "cinderwell-rootchoir-emblem",
+      "name": "Rootchoir Emblem",
+      "category": "emblem",
+      "effectHandlerId": "cinderwell.item.rootchoir_emblem"
+    },
+    {
+      "id": "cinderwell-skyloom-emblem",
+      "name": "Skyloom Emblem",
+      "category": "emblem",
+      "effectHandlerId": "cinderwell.item.skyloom_emblem"
+    },
+    {
+      "id": "cinderwell-hollowcourt-emblem",
+      "name": "Hollowcourt Emblem",
+      "category": "emblem",
+      "effectHandlerId": "cinderwell.item.hollowcourt_emblem"
+    },
+    {
+      "id": "cinderwell-sunvein-emblem",
+      "name": "Sunvein Emblem",
+      "category": "emblem",
+      "effectHandlerId": "cinderwell.item.sunvein_emblem"
+    },
+    {
+      "id": "cinderwell-frostkiln-emblem",
+      "name": "Frostkiln Emblem",
+      "category": "emblem",
+      "effectHandlerId": "cinderwell.item.frostkiln_emblem"
+    },
+    {
+      "id": "cinderwell-nightorchard-emblem",
+      "name": "Nightorchard Emblem",
+      "category": "emblem",
+      "effectHandlerId": "cinderwell.item.nightorchard_emblem"
+    },
+    {
+      "id": "cinderwell-veinrunner-emblem",
+      "name": "Veinrunner Emblem",
+      "category": "emblem",
+      "effectHandlerId": "cinderwell.item.veinrunner_emblem"
+    },
+    {
+      "id": "cinderwell-kindler-emblem",
+      "name": "Kindler Emblem",
+      "category": "emblem",
+      "effectHandlerId": "cinderwell.item.kindler_emblem"
+    },
+    {
+      "id": "cinderwell-prismthread-emblem",
+      "name": "Prismthread Emblem",
+      "category": "emblem",
+      "effectHandlerId": "cinderwell.item.prismthread_emblem"
+    },
+    {
+      "id": "cinderwell-firsthearth-emblem",
+      "name": "Firsthearth Emblem",
+      "category": "emblem",
+      "effectHandlerId": "cinderwell.item.firsthearth_emblem"
+    },
+    {
       "id": "cinderwell-cinderforged-twinkiln",
       "name": "Cinderforged Twin Kilnedge",
       "category": "radiant",
@@ -471,6 +537,456 @@
       "name": "Hollow Mask",
       "category": "artifact",
       "effectHandlerId": "cinderwell.item.hollow_mask"
+    },
+    {
+      "id": "cinderwell-cinderforged-twinbark",
+      "name": "Cinderforged Twin Platebark",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_twinbark"
+    },
+    {
+      "id": "cinderwell-cinderforged-twinglass",
+      "name": "Cinderforged Twin Wardglass",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_twinglass"
+    },
+    {
+      "id": "cinderwell-cinderforged-twinember",
+      "name": "Cinderforged Twin Emberrod",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_twinember"
+    },
+    {
+      "id": "cinderwell-cinderforged-twincadence",
+      "name": "Cinderforged Twin Cadencebow",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_twincadence"
+    },
+    {
+      "id": "cinderwell-cinderforged-twinlatch",
+      "name": "Cinderforged Twin Critlatch",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_twinlatch"
+    },
+    {
+      "id": "cinderwell-cinderforged-twinwell",
+      "name": "Cinderforged Twin Welltear",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_twinwell"
+    },
+    {
+      "id": "cinderwell-cinderforged-twinscale",
+      "name": "Cinderforged Twin Bracescale",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_twinscale"
+    },
+    {
+      "id": "cinderwell-cinderforged-rivetcleaver",
+      "name": "Cinderforged Rivetcleaver",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_rivetcleaver"
+    },
+    {
+      "id": "cinderwell-cinderforged-glassbrand",
+      "name": "Cinderforged Glassbrand",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_glassbrand"
+    },
+    {
+      "id": "cinderwell-cinderforged-bloodkiln",
+      "name": "Cinderforged Bloodkiln",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_bloodkiln"
+    },
+    {
+      "id": "cinderwell-cinderforged-hexedge",
+      "name": "Cinderforged Hexedge",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_hexedge"
+    },
+    {
+      "id": "cinderwell-cinderforged-critkiln",
+      "name": "Cinderforged Critkiln",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_critkiln"
+    },
+    {
+      "id": "cinderwell-cinderforged-manakiln",
+      "name": "Cinderforged Manakiln",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_manakiln"
+    },
+    {
+      "id": "cinderwell-cinderforged-bracedge",
+      "name": "Cinderforged Bracedge",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_bracedge"
+    },
+    {
+      "id": "cinderwell-cinderforged-twinward",
+      "name": "Cinderforged Twinward Plate",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_twinward"
+    },
+    {
+      "id": "cinderwell-cinderforged-barkheart",
+      "name": "Cinderforged Barkheart",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_barkheart"
+    },
+    {
+      "id": "cinderwell-cinderforged-platehex",
+      "name": "Cinderforged Platehex",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_platehex"
+    },
+    {
+      "id": "cinderwell-cinderforged-cadenceplate",
+      "name": "Cinderforged Cadenceplate",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_cadenceplate"
+    },
+    {
+      "id": "cinderwell-cinderforged-latchplate",
+      "name": "Cinderforged Latchplate",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_latchplate"
+    },
+    {
+      "id": "cinderwell-cinderforged-wellplate",
+      "name": "Cinderforged Wellplate",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_wellplate"
+    },
+    {
+      "id": "cinderwell-cinderforged-scaleplate",
+      "name": "Cinderforged Scaleplate",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_scaleplate"
+    },
+    {
+      "id": "cinderwell-cinderforged-glassheart",
+      "name": "Cinderforged Glassheart",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_glassheart"
+    },
+    {
+      "id": "cinderwell-cinderforged-hexward",
+      "name": "Cinderforged Hexward",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_hexward"
+    },
+    {
+      "id": "cinderwell-cinderforged-cadenceward",
+      "name": "Cinderforged Cadenceward",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_cadenceward"
+    },
+    {
+      "id": "cinderwell-cinderforged-latchward",
+      "name": "Cinderforged Latchward",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_latchward"
+    },
+    {
+      "id": "cinderwell-cinderforged-wellglass",
+      "name": "Cinderforged Wellglass",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_wellglass"
+    },
+    {
+      "id": "cinderwell-cinderforged-scaleward",
+      "name": "Cinderforged Scaleward",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_scaleward"
+    },
+    {
+      "id": "cinderwell-cinderforged-hearthhex",
+      "name": "Cinderforged Hearthhex",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_hearthhex"
+    },
+    {
+      "id": "cinderwell-cinderforged-cadenceheart",
+      "name": "Cinderforged Cadenceheart",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_cadenceheart"
+    },
+    {
+      "id": "cinderwell-cinderforged-latchheart",
+      "name": "Cinderforged Latchheart",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_latchheart"
+    },
+    {
+      "id": "cinderwell-cinderforged-wellheart",
+      "name": "Cinderforged Wellheart",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_wellheart"
+    },
+    {
+      "id": "cinderwell-cinderforged-scaleheart",
+      "name": "Cinderforged Scaleheart",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_scaleheart"
+    },
+    {
+      "id": "cinderwell-cinderforged-cadencehex",
+      "name": "Cinderforged Cadencehex",
+      "category": "radiant",
+      "effectHandlerId": "cinderwell.item.cinderforged_cadencehex"
+    },
+    {
+      "id": "cinderwell-brine-idol",
+      "name": "Brine Idol",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.brine_idol"
+    },
+    {
+      "id": "cinderwell-root-lantern",
+      "name": "Root Lantern",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.root_lantern"
+    },
+    {
+      "id": "cinderwell-gale-pennant",
+      "name": "Gale Pennant",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.gale_pennant"
+    },
+    {
+      "id": "cinderwell-court-seal",
+      "name": "Court Seal",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.court_seal"
+    },
+    {
+      "id": "cinderwell-sun-lens",
+      "name": "Sun Lens",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.sun_lens"
+    },
+    {
+      "id": "cinderwell-rime-chalice",
+      "name": "Rime Chalice",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.rime_chalice"
+    },
+    {
+      "id": "cinderwell-night-bell",
+      "name": "Night Bell",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.night_bell"
+    },
+    {
+      "id": "cinderwell-twin-wick",
+      "name": "Twin Wick",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.twin_wick"
+    },
+    {
+      "id": "cinderwell-glass-anchor",
+      "name": "Glass Anchor",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.glass_anchor"
+    },
+    {
+      "id": "cinderwell-sap-urn",
+      "name": "Sap Urn",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.sap_urn"
+    },
+    {
+      "id": "cinderwell-loom-spindle",
+      "name": "Loom Spindle",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.loom_spindle"
+    },
+    {
+      "id": "cinderwell-ash-banner",
+      "name": "Ash Banner",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.ash_banner"
+    },
+    {
+      "id": "cinderwell-cinder-gauntlet",
+      "name": "Cinder Gauntlet",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.cinder_gauntlet"
+    },
+    {
+      "id": "cinderwell-well-coin",
+      "name": "Well Coin",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.well_coin"
+    },
+    {
+      "id": "cinderwell-scale-brooch",
+      "name": "Scale Brooch",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.scale_brooch"
+    },
+    {
+      "id": "cinderwell-hex-nail",
+      "name": "Hex Nail",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.hex_nail"
+    },
+    {
+      "id": "cinderwell-bark-totem",
+      "name": "Bark Totem",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.bark_totem"
+    },
+    {
+      "id": "cinderwell-spark-die",
+      "name": "Spark Die",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.spark_die"
+    },
+    {
+      "id": "cinderwell-ledger-quill",
+      "name": "Ledger Quill",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.ledger_quill"
+    },
+    {
+      "id": "cinderwell-dune-horn",
+      "name": "Dune Horn",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.dune_horn"
+    },
+    {
+      "id": "cinderwell-frost-anvil",
+      "name": "Frost Anvil",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.frost_anvil"
+    },
+    {
+      "id": "cinderwell-orchard-vial",
+      "name": "Orchard Vial",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.orchard_vial"
+    },
+    {
+      "id": "cinderwell-prism-shard",
+      "name": "Prism Shard",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.prism_shard"
+    },
+    {
+      "id": "cinderwell-hearth-key",
+      "name": "Hearth Key",
+      "category": "artifact",
+      "effectHandlerId": "cinderwell.item.hearth_key"
+    },
+    {
+      "id": "cinderwell-hearth-ingot",
+      "name": "Hearth Ingot",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.hearth_ingot"
+    },
+    {
+      "id": "cinderwell-kiln-ingot",
+      "name": "Kiln Ingot",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.kiln_ingot"
+    },
+    {
+      "id": "cinderwell-cinder-cache",
+      "name": "Cinder Cache",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.cinder_cache"
+    },
+    {
+      "id": "cinderwell-lesser-champion-duplicator",
+      "name": "Lesser Champion Duplicator",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.lesser_champion_duplicator"
+    },
+    {
+      "id": "cinderwell-greater-champion-duplicator",
+      "name": "Greater Champion Duplicator",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.greater_champion_duplicator"
+    },
+    {
+      "id": "cinderwell-emblem-reforge",
+      "name": "Emblem Reforge",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.emblem_reforge"
+    },
+    {
+      "id": "cinderwell-component-chest",
+      "name": "Component Chest",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.component_chest"
+    },
+    {
+      "id": "cinderwell-radiant-chest",
+      "name": "Radiant Chest",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.radiant_chest"
+    },
+    {
+      "id": "cinderwell-artifact-chest",
+      "name": "Artifact Chest",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.artifact_chest"
+    },
+    {
+      "id": "cinderwell-emblem-chest",
+      "name": "Emblem Chest",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.emblem_chest"
+    },
+    {
+      "id": "cinderwell-single-shears",
+      "name": "Single Shears",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.single_shears"
+    },
+    {
+      "id": "cinderwell-salvage-oil",
+      "name": "Salvage Oil",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.salvage_oil"
+    },
+    {
+      "id": "cinderwell-master-kiln",
+      "name": "Master Kiln",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.master_kiln"
+    },
+    {
+      "id": "cinderwell-traitloom-gift",
+      "name": "Traitloom Gift",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.traitloom_gift"
+    },
+    {
+      "id": "cinderwell-loaded-cinder",
+      "name": "Loaded Cinder",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.loaded_cinder"
+    },
+    {
+      "id": "cinderwell-bench-magnet",
+      "name": "Bench Magnet",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.bench_magnet"
+    },
+    {
+      "id": "cinderwell-dummy-recall",
+      "name": "Dummy Recall",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.dummy_recall"
+    },
+    {
+      "id": "cinderwell-star-anvil",
+      "name": "Star Anvil",
+      "category": "consumable",
+      "effectHandlerId": "cinderwell.item.star_anvil"
     },
     {
       "id": "cinderwell-reforge-shears",
