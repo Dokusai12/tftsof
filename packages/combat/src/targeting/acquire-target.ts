@@ -1,7 +1,7 @@
 import type { UnitInstanceId } from "@cinderwell/protocol";
 
 import { hexDistance } from "../movement/hex-grid.js";
-import type { CombatRuntimeUnit } from "../simulation/state.js";
+import { isUntargetable, type CombatRuntimeUnit } from "../simulation/state.js";
 
 export function compareUnitIds(left: UnitInstanceId, right: UnitInstanceId): number {
   if (left < right) {
@@ -16,9 +16,13 @@ export function compareUnitIds(left: UnitInstanceId, right: UnitInstanceId): num
 export function livingEnemies(
   unit: CombatRuntimeUnit,
   units: readonly CombatRuntimeUnit[],
+  tick = 0,
 ): CombatRuntimeUnit[] {
   return units.filter(
-    (candidate) => candidate.alive && candidate.team !== unit.team,
+    (candidate) =>
+      candidate.alive &&
+      candidate.team !== unit.team &&
+      !isUntargetable(candidate, tick),
   );
 }
 
@@ -29,15 +33,21 @@ export function livingEnemies(
 export function acquireTarget(
   unit: CombatRuntimeUnit,
   units: readonly CombatRuntimeUnit[],
+  tick = 0,
 ): CombatRuntimeUnit | null {
   if (unit.targetId !== null) {
     const current = units.find((candidate) => candidate.instanceId === unit.targetId);
-    if (current !== undefined && current.alive && current.team !== unit.team) {
+    if (
+      current !== undefined &&
+      current.alive &&
+      current.team !== unit.team &&
+      !isUntargetable(current, tick)
+    ) {
       return current;
     }
   }
 
-  const enemies = livingEnemies(unit, units);
+  const enemies = livingEnemies(unit, units, tick);
   if (enemies.length === 0) {
     return null;
   }

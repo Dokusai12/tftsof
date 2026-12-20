@@ -173,5 +173,218 @@ export const UNIT_ACTION_ORDER = {
   status: "assumption" as const,
   source: "docs/mechanics.md — deterministic tie-breaks are not documented",
   notes:
-    "Each tick, living units act in ascending instanceId order. Damage applies immediately.",
+    "Each tick, statuses and shields expire, overtime updates, damage-over-time ticks, projectiles advance, then living units act in ascending instanceId order. Windups resolve before new casts or attacks.",
 };
+
+/**
+ * Combat-only unit stats. ChampionCombatStats on CombatInput does not carry
+ * mana, magic resist, or ability power, and the shared snapshot contract is
+ * unchanged. These defaults are labelled placeholders.
+ */
+export const DEFAULT_ABILITY_STATS = {
+  maxMana: {
+    value: 60,
+    status: "assumption",
+    source: "docs/mechanics.md — mana gain from attacks and from damage taken is not documented",
+    notes: "Placeholder mana pool. maxMana 0 disables casting for that unit.",
+  },
+  startingMana: {
+    value: 0,
+    status: "assumption",
+    source: "docs/mechanics.md — starting mana is not documented",
+    notes: "Placeholder starting mana.",
+  },
+  manaPerAttack: {
+    value: 10,
+    status: "assumption",
+    source: "docs/mechanics.md — mana gain from attacks is not documented",
+    notes: "Placeholder mana granted when a basic attack is performed, unless mana-locked.",
+  },
+  manaPerDamageTaken: {
+    value: 5,
+    status: "assumption",
+    source: "docs/mechanics.md — mana gain from damage taken is not documented",
+    notes: "Placeholder mana granted when health damage is received, unless mana-locked.",
+  },
+  magicResist: {
+    value: 20,
+    status: "assumption",
+    source: "CombatInput has no magic-resist field",
+    notes: "Placeholder magic resist for magic-damage mitigation.",
+  },
+  abilityPower: {
+    value: 40,
+    status: "assumption",
+    source: "CombatInput has no ability-power field",
+    notes: "Placeholder ability power used by the default combat ability.",
+  },
+  manaLockTicks: {
+    value: 16,
+    status: "assumption",
+    source: "No opened source stated post-cast mana lock duration",
+    notes: "Placeholder ticks after a cast during which the unit cannot gain mana.",
+  },
+} as const satisfies Record<string, LabelledCombatRule<number>>;
+
+export const DEFAULT_ABILITY_HANDLER_ID = {
+  value: "cinderwell.combat.default_strike",
+  status: "assumption" as const,
+  source: "CombatInput does not carry ability handler ids",
+  notes:
+    "Combat-only default handler. Content abilityHandlerId values are not on CombatUnitSnapshot, so simulateCombat uses this labelled default unless config overrides it.",
+};
+
+/**
+ * Magic damage after magic resist. No official Set 19 magic-resist formula was opened.
+ */
+export const MAGIC_RESIST_MITIGATION = {
+  numerator: {
+    value: 100,
+    status: "assumption",
+    source: "No opened Set 19 source stated the magic-resist formula",
+    notes:
+      "Placeholder: mitigated = max(1, floor(raw * 100 / (100 + max(0, magicResist)))) when raw > 0.",
+  },
+  minimumDamageWhenRawPositive: {
+    value: 1,
+    status: "assumption",
+    source: "No opened source stated a minimum magic-damage rule",
+    notes: "Placeholder floor so positive raw magic damage is never fully negated.",
+  },
+} as const satisfies Record<string, LabelledCombatRule<number>>;
+
+export const PROJECTILE_TRAVEL = {
+  speedHexesPerTick: {
+    value: 1,
+    status: "assumption",
+    source: "docs/mechanics.md — projectile travel is not documented",
+    notes: "Placeholder homing speed. Range-1 basic attacks remain instant melee hits.",
+  },
+  meleeRangeThreshold: {
+    value: 1,
+    status: "assumption",
+    source: "No opened source stated which attacks are melee",
+    notes: "Units with attackRange 1 deal instant physical damage. Longer range creates a projectile.",
+  },
+} as const satisfies Record<string, LabelledCombatRule<number>>;
+
+export const ABILITY_RECURSION_LIMIT = {
+  value: 8,
+  status: "assumption" as const,
+  source: "Combat specification requires recursion limits; no official number was opened",
+  notes: "Ability effect execution cannot recurse deeper than this bound.",
+};
+
+export const NONE_ABILITY_HANDLER_ID = "none" as const;
+
+export const CHAIN_DEFAULTS = {
+  falloffPercent: {
+    value: 100,
+    status: "assumption" as const,
+    source: "No opened source stated chain bounce falloff",
+    notes: "Placeholder: each bounce keeps 100% of the previous hop damage unless the ability sets falloffPercent.",
+  },
+} as const;
+
+export const RESURRECTION_DEFAULTS = {
+  delayTicks: {
+    value: 1,
+    status: "assumption" as const,
+    source: "No opened source stated resurrection delay",
+    notes: "Placeholder delay before a charged self-resurrection returns a unit to the fight.",
+  },
+  healthPercent: {
+    value: 50,
+    status: "assumption" as const,
+    source: "No opened source stated resurrection health",
+    notes: "Placeholder restore amount as a percent of max health.",
+  },
+} as const;
+
+export const TRIGGER_ORDER = {
+  status: "assumption" as const,
+  source: "docs/mechanics.md — death and kill trigger order is not documented",
+  notes:
+    "On death: queue resurrection if charges remain, run the dying unit's death handler, then the killer's kill handler. Trigger handlers are combat-only config ids.",
+};
+
+/**
+ * Critical strikes. Official Set 19 crit chance and multiplier were not opened.
+ * Default chance 0 keeps unconfigured fights free of crit rolls.
+ */
+export const CRITICAL_STRIKE = {
+  defaultChancePercent: {
+    value: 0,
+    status: "assumption",
+    source: "CombatInput has no crit-chance field; no opened Set 19 source stated base crit",
+    notes: "Placeholder default. Combat-only config can set critChancePercent. Rolls use the seeded combat RNG.",
+  },
+  defaultDamagePercent: {
+    value: 150,
+    status: "assumption",
+    source: "No opened Set 19 source stated the crit damage multiplier",
+    notes: "Placeholder: a critical hit deals floor(raw * 150 / 100) damage before mitigation.",
+  },
+} as const;
+
+/**
+ * Basic-attack windup. Default 0 keeps existing instant-hit tests valid.
+ * Non-zero windup delays the hit until the windup completes.
+ */
+export const ATTACK_WINDUP = {
+  defaultTicks: {
+    value: 0,
+    status: "assumption",
+    source: "docs/mechanics.md — attack windup is not documented",
+    notes: "Placeholder. Windup 0 resolves the attack on the same tick. Non-zero windup cancels if the target dies, leaves range, or the attacker is stunned.",
+  },
+} as const;
+
+/**
+ * Overtime. Wiki overtime stacking is unverified for patch 19.2.
+ * Start tick 0 disables overtime.
+ */
+export const OVERTIME = {
+  defaultStartTick: {
+    value: 800,
+    status: "assumption",
+    source: "docs/mechanics.md — overtime as a 19.2 rule is not documented; wiki stacking is unverified",
+    notes: "Placeholder start. Combat-only config can move or disable it with overtimeStartTick 0.",
+  },
+  intervalTicks: {
+    value: 20,
+    status: "assumption",
+    source: "TICK_DURATION_MS assumption is 50ms, so 20 ticks is one second",
+    notes: "Placeholder overtime step interval.",
+  },
+  damagePercentPerStack: {
+    value: 10,
+    status: "assumption",
+    source: "Wiki overtime: +10% damage each second, unverified for 19.2",
+    notes: "Placeholder outgoing damage increase per overtime stack.",
+  },
+  attackSpeedPercentPerStack: {
+    value: 10,
+    status: "assumption",
+    source: "Wiki overtime: +10% attack speed each second, unverified for 19.2",
+    notes: "Placeholder attack-interval reduction per overtime stack.",
+  },
+  supportReductionPercentPerStack: {
+    value: 10,
+    status: "assumption",
+    source: "Wiki overtime: −10% healing and shielding received, unverified for 19.2",
+    notes: "Placeholder healing and shielding reduction per overtime stack.",
+  },
+  crowdControlReductionPercentPerStack: {
+    value: 10,
+    status: "assumption",
+    source: "Wiki overtime: −10% crowd-control duration, unverified for 19.2",
+    notes: "Placeholder stun-duration reduction per overtime stack.",
+  },
+  reductionCapPercent: {
+    value: 70,
+    status: "assumption",
+    source: "Wiki overtime caps healing, shielding, and CC reductions at 70%, unverified for 19.2",
+    notes: "Placeholder cap for overtime support and crowd-control reductions.",
+  },
+} as const;

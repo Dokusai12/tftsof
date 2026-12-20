@@ -9,6 +9,30 @@
       "license": "original-work-in-progress",
       "source": "authored-in-repo",
       "notes": "Schema-valid stub. Not a champion roster."
+    },
+    {
+      "id": "cinderwell-roster",
+      "kind": "content-pack",
+      "path": "assets/packs/cinderwell-roster/pack.json",
+      "license": "original-work-in-progress",
+      "source": "authored-in-repo",
+      "notes": "Original 94-champion Cinderwell roster. Catalogue breadth uses labelled design-target counts. Not Riot content."
+    },
+    {
+      "id": "cinderwell-kiln-palette",
+      "kind": "presentation-asset",
+      "path": "assets/rendering/cinderwell-kiln-palette.json",
+      "license": "original-work-in-progress",
+      "source": "authored-in-repo",
+      "notes": "Original kiln-well arena colours. Not Riot art."
+    },
+    {
+      "id": "cinderwell-silhouette-proxies",
+      "kind": "presentation-asset",
+      "path": "packages/rendering/src/characters/silhouette-catalog.ts",
+      "license": "original-work-in-progress",
+      "source": "authored-in-repo",
+      "notes": "Procedural original champion silhouettes keyed by champion id. Distinct unfinished bodies, heads, and held shapes, not finished character models. The unmapped kiln token remains an unfinished proxy."
     }
   ]
 }

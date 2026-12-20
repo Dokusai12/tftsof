@@ -29,6 +29,7 @@ export interface CombatPlayback {
   readonly units: PlaybackUnit[];
   tick: number;
   eventIndex: number;
+  audioEventIndex: number;
   finished: boolean;
 }
 
@@ -157,6 +158,7 @@ export function createCombatPlayback(
     units,
     tick: 0,
     eventIndex: 0,
+    audioEventIndex: 0,
     finished: false,
   };
 }
@@ -179,7 +181,7 @@ export function advancePlayback(playback: CombatPlayback, targetTick: number): v
     }
     playback.eventIndex += 1;
     const type = typeof event.type === "string" ? event.type : "";
-    if (type === "unit_moved" && typeof event.unitId === "string") {
+    if ((type === "unit_moved" || type === "unit_relocated") && typeof event.unitId === "string") {
       const unit = unitById(playback, event.unitId);
       const to = asRecord(event.to);
       if (unit !== undefined && to !== null && typeof to.q === "number" && typeof to.r === "number") {

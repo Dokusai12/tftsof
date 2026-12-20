@@ -10,8 +10,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit --pretty false"
   },
   "dependencies": {
+    "@cinderwell/ai": "workspace:*",
     "@cinderwell/audio": "workspace:*",
     "@cinderwell/combat": "workspace:*",
+    "@cinderwell/content": "workspace:*",
     "@cinderwell/engine": "workspace:*",
     "@cinderwell/protocol": "workspace:*",
     "@cinderwell/rendering": "workspace:*",

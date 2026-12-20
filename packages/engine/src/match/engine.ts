@@ -1,5 +1,5 @@
 import type { ChampionDefinition, ContentPack } from "@cinderwell/content";
-import { simulateCombat, type CombatResult } from "@cinderwell/combat";
+import { simulateCombat, type CombatInput, type CombatResult } from "@cinderwell/combat";
 import {
   CINDERWELL_ECONOMY_TABLES,
   buyExperience,
@@ -52,6 +52,8 @@ import {
   type CombatStatsLookup,
   type PendingCombat,
 } from "../combat/handoff.js";
+import { playerDamageFromCombatResult } from "../combat/player-damage.js";
+import { buildMatchCombatConfig } from "../combat/ability-config.js";
 import { COMMAND_REASONS } from "../commands/reasons.js";
 import {
   INTERNAL_SLICE_BASE_STATS,
@@ -480,7 +482,9 @@ export class MatchEngine {
     throw new Error(COMMAND_REASONS.predeterminedCombat);
   }
 
-  resolvePendingCombats(resolver: CombatResolver = (input) => simulateCombat(input)): void {
+  resolvePendingCombats(
+    resolver: CombatResolver = (input) => this.simulateMatchCombat(input),
+  ): void {
     if (this.match.phase !== "combat" && this.match.phase !== "initial_pve") {
       throw new Error("Pending combats can only be resolved during combat.");
     }
@@ -499,7 +503,7 @@ export class MatchEngine {
   }
 
   tryResolveWithCombatPackage(): boolean {
-    this.resolvePendingCombats((input) => simulateCombat(input));
+    this.resolvePendingCombats((input) => this.simulateMatchCombat(input));
     return true;
   }
 
@@ -985,7 +989,7 @@ export class MatchEngine {
         return;
       case "combat":
       case "initial_pve":
-        this.resolvePendingCombats((input) => simulateCombat(input));
+        this.resolvePendingCombats((input) => this.simulateMatchCombat(input));
         return;
       case "combat_resolution":
         this.applyCombatResolution();
@@ -1049,6 +1053,11 @@ export class MatchEngine {
       return "shared_draft";
     }
     return "planning";
+  }
+
+  private simulateMatchCombat(input: CombatInput): CombatResult {
+    const config = buildMatchCombatConfig(input, this.session.champions);
+    return config === undefined ? simulateCombat(input) : simulateCombat(input, config);
   }
 
   private lookupStats(championId: ChampionId): ChampionCombatStats {
@@ -1211,10 +1220,12 @@ export class MatchEngine {
   }
 
   private applyOneCombat(pending: PendingCombat, result: CombatResult): void {
+    const appliedDamage = playerDamageFromCombatResult(this.match.clock.stageLabel, result);
+
     if (pending.kind === "pve") {
       const player = this.requirePlayer(pending.attackerId);
       const won = result.winner === "attacker";
-      const damageTaken = won ? 0 : result.playerDamage;
+      const damageTaken = won ? 0 : appliedDamage;
       this.match = replacePlayer(this.match, {
         ...player,
         health: player.health - damageTaken,
@@ -1236,7 +1247,7 @@ export class MatchEngine {
     if (pending.kind === "ghost") {
       const attackerWon = result.winner === "attacker";
       const draw = result.winner === "draw";
-      const damageTaken = attackerWon ? 0 : result.playerDamage;
+      const damageTaken = attackerWon ? 0 : appliedDamage;
       this.match = replacePlayer(this.match, {
         ...attacker,
         health: attacker.health - damageTaken,
@@ -1249,7 +1260,7 @@ export class MatchEngine {
             roundIndex: this.match.clock.roundIndex,
             opponentId: pending.ghostSourceId,
             outcome: "ghost",
-            damageDealt: attackerWon ? result.playerDamage : 0,
+            damageDealt: attackerWon ? appliedDamage : 0,
             damageTaken,
           },
         ],
@@ -1261,8 +1272,8 @@ export class MatchEngine {
     const attackerWon = result.winner === "attacker";
     const defenderWon = result.winner === "defender";
     const draw = result.winner === "draw";
-    const attackerDamage = attackerWon ? 0 : result.playerDamage;
-    const defenderDamage = defenderWon ? 0 : result.playerDamage;
+    const attackerDamage = attackerWon ? 0 : appliedDamage;
+    const defenderDamage = defenderWon ? 0 : appliedDamage;
     this.match = replacePlayer(this.match, {
       ...attacker,
       health: attacker.health - attackerDamage,
@@ -1273,7 +1284,7 @@ export class MatchEngine {
           roundIndex: this.match.clock.roundIndex,
           opponentId: defender.playerId,
           outcome: draw ? "draw" : attackerWon ? "win" : "loss",
-          damageDealt: attackerWon ? result.playerDamage : 0,
+          damageDealt: attackerWon ? appliedDamage : 0,
           damageTaken: attackerDamage,
         },
       ],
@@ -1291,7 +1302,7 @@ export class MatchEngine {
           roundIndex: this.match.clock.roundIndex,
           opponentId: attacker.playerId,
           outcome: draw ? "draw" : defenderWon ? "win" : "loss",
-          damageDealt: defenderWon ? result.playerDamage : 0,
+          damageDealt: defenderWon ? appliedDamage : 0,
           damageTaken: defenderDamage,
         },
       ],

@@ -12,10 +12,10 @@ Statuses: Not started, In development, Implemented, Tested, Integrated, Verified
 | Eight-player match lifecycle | Integrated | Headless engine plus local client host |
 | Deterministic combat simulation | Integrated | Client playback follows stored CombatResult events |
 | Economy, shops, shared pools | Integrated | Client shop actions send engine commands |
-| Original complete content pack | Not started | Internal slice fixture only |
-| AI opponents | In development | Slice uses simple legal command play, labelled unfinished |
-| 3D arena and match UI | In development | Placeholder hex board and match HUD; not production art |
-| Audio playback | Not started | Bus contract only |
+| Original complete content pack | Integrated | Local match loads the original 94-champion roster pack when it validates |
+| AI opponents | Integrated | Local match opponents use packages/ai; not the finished full-game AI |
+| 3D arena and match UI | In development | Live match uses the original stylized kiln-well arena and distinct unfinished champion silhouettes keyed by champion id; not finished production art |
+| Audio playback | Integrated | Shop and combat cues play from the generated audio package |
 | Private multiplayer | Not started | Health endpoint only |
 | Replays and inspection | Not started | |
 | Playwright full-match e2e | Not started | Script documented as unavailable |

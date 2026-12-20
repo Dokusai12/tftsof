@@ -4,6 +4,7 @@ import type { ArenaUnitView, ArenaViewState } from "@cinderwell/rendering";
 import { benchHex } from "@cinderwell/rendering";
 import type { BenchSlotModel, MatchHudModel, ShopSlotModel, StandingModel } from "@cinderwell/ui";
 
+import { playCombatPlaybackCues, playMatchCue, unlockMatchAudio } from "./local-match/audio.js";
 import { championName } from "./local-match/catalog.js";
 import {
   advancePlayback,
@@ -12,6 +13,19 @@ import {
   type CombatPlayback,
 } from "./local-match/combat-playback.js";
 import { HUMAN_PLAYER_ID, LocalMatchHost } from "./local-match/host.js";
+
+function playNewCombatCues(playback: CombatPlayback): void {
+  playCombatPlaybackCues(playback.result.events, playback.audioEventIndex, playback.eventIndex);
+  playback.audioEventIndex = playback.eventIndex;
+}
+
+function playOutcomeCue(summary: string): void {
+  if (summary.startsWith("Victory")) {
+    playMatchCue("victory");
+  } else if (summary.startsWith("Defeat")) {
+    playMatchCue("defeat");
+  }
+}
 
 interface MatchStore {
   readonly host: LocalMatchHost;
@@ -65,6 +79,7 @@ export const useMatchStore = create<MatchStore>((set, get) => ({
   lastError: null,
 
   startMatch: () => {
+    void unlockMatchAudio();
     const host = new LocalMatchHost();
     const match = host.start("cinderwell-local-slice");
     set({
@@ -80,13 +95,19 @@ export const useMatchStore = create<MatchStore>((set, get) => ({
 
   buy: (slotIndex) => {
     const { host } = get();
-    host.issueHuman({ type: "buy_unit", shopSlotIndex: slotIndex });
+    const ack = host.issueHuman({ type: "buy_unit", shopSlotIndex: slotIndex });
+    if (ack.accepted) {
+      playMatchCue("buy");
+    }
     set({ match: host.getState(), lastError: host.lastError, selectedUnitId: null });
   },
 
   refresh: () => {
     const { host } = get();
-    host.issueHuman({ type: "refresh_shop" });
+    const ack = host.issueHuman({ type: "refresh_shop" });
+    if (ack.accepted) {
+      playMatchCue("shop_refresh");
+    }
     set({ match: host.getState(), lastError: host.lastError });
   },
 
@@ -111,7 +132,10 @@ export const useMatchStore = create<MatchStore>((set, get) => ({
       set({ lastError: "Select a unit to sell." });
       return;
     }
-    host.issueHuman({ type: "sell_unit", unitInstanceId: asUnitId(selectedUnitId) });
+    const ack = host.issueHuman({ type: "sell_unit", unitInstanceId: asUnitId(selectedUnitId) });
+    if (ack.accepted) {
+      playMatchCue("sell");
+    }
     set({ match: host.getState(), lastError: host.lastError, selectedUnitId: null });
   },
 
@@ -180,6 +204,9 @@ export const useMatchStore = create<MatchStore>((set, get) => ({
   fight: () => {
     const { host } = get();
     const capture = host.fight();
+    if (capture.playback !== null) {
+      playMatchCue("combat_start");
+    }
     set({
       match: capture.playback === null ? host.getState() : capture.snapshot,
       playback: capture.playback,
@@ -197,10 +224,13 @@ export const useMatchStore = create<MatchStore>((set, get) => ({
     }
     const ticks = Math.max(1, Math.round(deltaMs / 50));
     advancePlayback(playback, playback.tick + ticks);
+    playNewCombatCues(playback);
     if (playback.finished) {
+      const summary = summarizePlayback(playback, HUMAN_PLAYER_ID);
+      playOutcomeCue(summary);
       set({
         playback: null,
-        combatSummary: summarizePlayback(playback, HUMAN_PLAYER_ID),
+        combatSummary: summary,
         match: host.getState(),
       });
       return;
@@ -214,9 +244,12 @@ export const useMatchStore = create<MatchStore>((set, get) => ({
       return;
     }
     finishPlayback(playback);
+    playNewCombatCues(playback);
+    const summary = summarizePlayback(playback, HUMAN_PLAYER_ID);
+    playOutcomeCue(summary);
     set({
       playback: null,
-      combatSummary: summarizePlayback(playback, HUMAN_PLAYER_ID),
+      combatSummary: summary,
       match: host.getState(),
     });
   },
@@ -298,6 +331,7 @@ export function buildArenaState(
   if (playback !== null) {
     const units: ArenaUnitView[] = playback.units.map((unit) => ({
       instanceId: unit.instanceId,
+      championId: unit.championId,
       hex: unit.hex,
       side: unit.side,
       label: unit.name,
@@ -324,6 +358,7 @@ export function buildArenaState(
     }
     units.push({
       instanceId: unit.instanceId,
+      championId: unit.championId,
       hex: unit.hex,
       side: "ally",
       label: championName(unit.championId),
@@ -339,6 +374,7 @@ export function buildArenaState(
       }
       units.push({
         instanceId: unit.instanceId,
+        championId: unit.championId,
         hex: benchHex(unit.benchSlot),
         side: "bench",
         label: championName(unit.championId),

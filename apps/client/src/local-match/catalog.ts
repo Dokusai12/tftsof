@@ -1,40 +1,30 @@
-import {
-  INTERNAL_SLICE_BASE_STATS,
-  INTERNAL_SLICE_CHAMPIONS,
-  INTERNAL_SLICE_PVE_DUMMY,
-} from "@cinderwell/engine";
+import { loadLocalMatchContent } from "./roster-content.js";
 
 export interface ChampionCatalogEntry {
   readonly id: string;
   readonly name: string;
-  readonly cost: number;
   readonly maxHealth: number;
 }
 
-const entries: ChampionCatalogEntry[] = INTERNAL_SLICE_CHAMPIONS.map((champion) => ({
-  id: champion.id,
-  name: champion.name,
-  cost: champion.cost,
-  maxHealth: INTERNAL_SLICE_BASE_STATS[champion.id]?.maxHealth ?? 500,
-}));
-
-entries.push({
-  id: INTERNAL_SLICE_PVE_DUMMY.championId,
-  name: "Cinder Mite",
-  cost: 1,
-  maxHealth: INTERNAL_SLICE_PVE_DUMMY.stats.maxHealth,
-});
+const loaded = loadLocalMatchContent();
 
 export const CHAMPION_CATALOG: ReadonlyMap<string, ChampionCatalogEntry> = new Map(
-  entries.map((entry) => [entry.id, entry]),
+  Object.keys(loaded.championNames).map((id) => [
+    id,
+    {
+      id,
+      name: loaded.championNames[id] ?? id,
+      maxHealth: loaded.championMaxHealth[id] ?? 500,
+    },
+  ]),
 );
 
 export function championName(championId: string): string {
-  return CHAMPION_CATALOG.get(championId)?.name ?? championId;
+  return CHAMPION_CATALOG.get(championId)?.name ?? loaded.championNames[championId] ?? championId;
 }
 
 export function championMaxHealth(championId: string, starLevel: number): number {
-  const base = CHAMPION_CATALOG.get(championId)?.maxHealth ?? 500;
+  const base = CHAMPION_CATALOG.get(championId)?.maxHealth ?? loaded.championMaxHealth[championId] ?? 500;
   if (starLevel >= 3) {
     return Math.max(1, Math.round(base * 3.24));
   }

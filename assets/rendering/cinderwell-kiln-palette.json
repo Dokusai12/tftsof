@@ -1,0 +1,14 @@
+{
+  "id": "cinderwell-kiln-palette",
+  "kind": "original-presentation-palette",
+  "license": "original-work-in-progress",
+  "notes": "Kiln-city colours for the Cinderwell arena. Not Riot art and not extracted client data.",
+  "sky": "#140e0c",
+  "fog": "#1c120e",
+  "allyTile": "#6e4a32",
+  "enemyTile": "#3d4c56",
+  "benchTile": "#3a2a22",
+  "brass": "#b8863a",
+  "furnace": "#ff6a22",
+  "midline": "#c45a28"
+}

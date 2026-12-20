@@ -23,12 +23,18 @@ importers:
 
   apps/client:
     dependencies:
+      '@cinderwell/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@cinderwell/audio':
         specifier: workspace:*
         version: link:../../packages/audio
       '@cinderwell/combat':
         specifier: workspace:*
         version: link:../../packages/combat
+      '@cinderwell/content':
+        specifier: workspace:*
+        version: link:../../packages/content
       '@cinderwell/engine':
         specifier: workspace:*
         version: link:../../packages/engine
