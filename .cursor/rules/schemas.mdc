@@ -1,0 +1,13 @@
+---
+description: Schema and content validation rules
+alwaysApply: true
+---
+
+# Schemas
+
+- Shared runtime contracts use Zod in `packages/protocol` or `packages/content`.
+- Export TypeScript interfaces alongside schemas.
+- Use `z.strictObject` for persisted and networked objects.
+- Parse unknown input at loader, command, and network boundaries.
+- Content validation fails with path and message. Do not silently drop invalid entries.
+- Numerical tables stay empty or null until sourced research freezes them.

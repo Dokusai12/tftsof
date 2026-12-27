@@ -1,0 +1,14 @@
+{
+  "game": "Cinderwell",
+  "policy": "Original assets and independently authored content only. No Riot assets, extracted data, or copied simulator code.",
+  "entries": [
+    {
+      "id": "cinderwell-core-stub",
+      "kind": "content-pack",
+      "path": "assets/packs/cinderwell-core-stub/pack.json",
+      "license": "original-work-in-progress",
+      "source": "authored-in-repo",
+      "notes": "Schema-valid stub. Not a champion roster."
+    }
+  ]
+}

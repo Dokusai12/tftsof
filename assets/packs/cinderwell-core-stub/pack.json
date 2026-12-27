@@ -1,0 +1,24 @@
+{
+  "packId": "cinderwell-core-stub",
+  "packVersion": "0.0.0-stub",
+  "displayName": "Cinderwell Core (schema stub)",
+  "status": "stub",
+  "provenance": "Independently authored Wave 0 schema stub. Not a playable roster. No third-party game data.",
+  "ruleset": {
+    "rulesetVersion": "0.0.0-unfrozen",
+    "shopOfferCount": null,
+    "benchSlotCount": null,
+    "boardColumns": null,
+    "deploymentRowsPerPlayer": null,
+    "shopOddsByLevel": [],
+    "notes": "Numerical rules are not frozen until sourced research lands. This stub exists only to exercise schema validation."
+  },
+  "champions": [],
+  "traits": [],
+  "items": [],
+  "augments": [],
+  "encounters": [],
+  "balance": {
+    "notes": "Balance tables are intentionally empty until sourced research and original content authoring."
+  }
+}

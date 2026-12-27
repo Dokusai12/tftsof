@@ -1,0 +1,13 @@
+---
+description: Package ownership and dependency direction
+alwaysApply: true
+---
+
+# Ownership
+
+- Authoritative gameplay lives in `packages/engine`, `packages/combat`, `packages/economy`, and `packages/content`.
+- `packages/protocol` owns shared contracts and must not import apps or rendering.
+- `packages/rendering`, `packages/ui`, and `packages/audio` present state; they do not own rules.
+- `packages/ai` emits the same `PlayerCommand` union as human clients.
+- Apps may compose packages. Packages must not import `apps/*`.
+- Do not collapse simulation into the client for convenience.

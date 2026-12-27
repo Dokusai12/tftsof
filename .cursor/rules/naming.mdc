@@ -1,0 +1,13 @@
+---
+description: Naming conventions for packages, files, and ids
+alwaysApply: true
+---
+
+# Naming
+
+- Workspace packages use `@cinderwell/<package>`.
+- Source files use kebab-case.
+- Types, interfaces, and classes use PascalCase.
+- Command and event discriminators use snake_case string literals.
+- Content identifiers are original stable strings.
+- Do not ship reference-game champion, trait, item, or augment names as Cinderwell content.

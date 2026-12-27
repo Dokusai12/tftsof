@@ -1,0 +1,12 @@
+---
+description: Testing standards
+alwaysApply: true
+---
+
+# Tests
+
+- `pnpm test` must typecheck the workspace and run Vitest.
+- Include at least one invalid-input rejection for each new schema family.
+- Simulation tests run in Node. Do not require a browser for engine, combat, economy, or content tests.
+- Do not use `Math.random` in authoritative simulation tests; use the seeded RNG.
+- Do not report e2e, simulation-batch, or FPS results unless those commands actually ran.
